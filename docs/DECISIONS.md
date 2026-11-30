@@ -1045,3 +1045,75 @@ invalid one, a refusal, an error. The app has no test switch and nothing simulat
 
 **Consequences.** Tests are free, fast and repeatable, and they run the same code a real analysis runs, the schema
 included. A real call is checked by hand, with the user's key, before the version ships.
+
+---
+
+## 051. Claude tailors the CV from the text CV, and never invents
+
+- **Date:** 2026-11-30
+- **Status:** Accepted
+
+**Context.** v0.7 makes a version of the CV for each posting, in the Harvard format, which needs sections: a header,
+experience, education and skills. The CV of decision 045 is free text.
+
+**Options.** Claude builds each tailored CV from the text CV, the posting and its analysis; a master CV the user keeps
+in a form by sections, from which each tailored CV picks; or a template that lays out the text CV the same way for
+every posting, without AI.
+
+**Decision.** Claude builds it, as a structured output held to a schema (decision 049). It may choose, reorder and
+reword only what the CV says, never add experience, dates, titles, figures or skills the CV does not show. Its answer
+also lists what it changed and why, so the user can check it.
+
+**Consequences.** The user keeps one CV, in text. A tailored CV can still be wrong: the screen asks the user to check it
+before sending it, and the list of changes shows where to look. Each generation is one call to Claude, priced like an
+analysis.
+
+---
+
+## 052. One tailored CV per job, editable by sections
+
+- **Date:** 2026-11-30
+- **Status:** Accepted
+
+**Options.** The generated CV can be edited section by section before it is exported; or it can only be generated
+again.
+
+**Decision.** One tailored CV per job, in `tailored_cvs`. Every part can be edited: the summary, each job with its
+bullets, projects, education and skills. An edit is held to the same schema. Generating again replaces it; when the
+user edited it, the web app asks first.
+
+**Consequences.** A small fix costs nothing, and the user has the last word on every line. Earlier versions are not
+kept, like analyses (decision 046).
+
+---
+
+## 053. The PDF comes from a page made for printing
+
+- **Date:** 2026-11-30
+- **Status:** Accepted
+
+**Options.** A print-styled page saved through the browser's "Save as PDF"; a PDF built in the browser with
+`@react-pdf/renderer`; or a PDF built on the server by a headless Chrome.
+
+**Decision.** A print-styled page. "Download PDF" opens the browser's print dialog; print styles show only the CV, in
+the Harvard layout, with `@page` setting the margins (supported in Safari since 18.2).
+
+**Consequences.** No new dependency, one layout for the screen and the PDF, and a PDF whose text can be selected and
+read by applicant tracking systems. The result depends a little on the browser: before v0.7 ships, a PDF is checked by
+hand in Safari, headers and footers included.
+
+---
+
+## 054. The tailored CV's language is chosen when it is generated
+
+- **Date:** 2026-11-30
+- **Status:** Accepted
+
+**Options.** The user chooses Spanish or English each time, with the posting's language proposed; or the CV follows
+the language kairo-web is in.
+
+**Decision.** The user chooses, and the posting's language is proposed: the web app guesses it from the description's
+most common words, with no call to the model.
+
+**Consequences.** A posting in English gets a CV in English while the app stays in Spanish. A wrong guess costs one
+click. The language is saved with the CV.
