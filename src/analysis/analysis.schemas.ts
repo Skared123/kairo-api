@@ -20,12 +20,6 @@ export const analysisSchema = analysisOutputSchema.extend({
 });
 export type AnalysisResponse = z.infer<typeof analysisSchema>;
 
-export const aiStatusSchema = z.object({
-  /** Whether ANTHROPIC_API_KEY is set, so analyses can run. */
-  configured: z.boolean(),
-});
-export type AiStatusResponse = z.infer<typeof aiStatusSchema>;
-
 /** The response never carries the owner or the hashes: only whether the CV or the description changed since. */
 export function toAnalysisResponse(
   analysis: JobAnalysis,

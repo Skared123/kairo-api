@@ -10,16 +10,13 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import {
-  aiStatusSchema,
   analysisSchema,
   runAnalysisSchema,
   toAnalysisResponse,
-  type AiStatusResponse,
   type AnalysisResponse,
   type RunAnalysisDto,
 } from './analysis.schemas.js';
 import { AnalysisService } from './analysis.service.js';
-import { ClaudeAnalyzer } from './claude-analyzer.js';
 
 /**
  * The analysis of the signed-in user's jobs (decisions 046 to 049). Any account, for its own jobs only: another
@@ -57,19 +54,5 @@ export class AnalysisController {
   ): Promise<AnalysisResponse> {
     const { analysis, ...changed } = await this.analysis.run(userId, jobId, body);
     return toAnalysisResponse(analysis, changed);
-  }
-}
-
-/** Whether AI analysis is on, so the web app can explain before the user tries (decision 049). */
-@ApiTags('analysis')
-@Can.Anyone()
-@Controller('ai')
-export class AiController {
-  constructor(private readonly analyzer: ClaudeAnalyzer) {}
-
-  @Get('status')
-  @ApiOkResponse({ standardSchema: aiStatusSchema })
-  status(): AiStatusResponse {
-    return { configured: this.analyzer.isConfigured() };
   }
 }
