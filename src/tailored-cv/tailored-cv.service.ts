@@ -12,7 +12,7 @@ import { Claude, ClaudeError, type ClaudeFailure } from '../ai/claude.service.js
 import { JobAnalysis } from '../analysis/job-analysis.entity.js';
 import { CvService } from '../cv/cv.service.js';
 import { Job } from '../jobs/job.entity.js';
-import { tailoredCvOutputSchema } from './tailored-cv-content.schema.js';
+import { fromModelOutput, tailoredCvModelSchema, tailoredCvOutputSchema } from './tailored-cv-content.schema.js';
 import { TailoredCv } from './tailored-cv.entity.js';
 import { TAILORED_CV_SYSTEM_PROMPT, tailoredCvUserMessage } from './tailored-cv.prompt.js';
 import type { EditTailoredCvDto, GenerateTailoredCvDto } from './tailored-cv.schemas.js';
@@ -69,7 +69,7 @@ export class TailoredCvService {
     let result;
     try {
       result = await this.claude.generate({
-        schema: tailoredCvOutputSchema,
+        schema: tailoredCvModelSchema,
         system: TAILORED_CV_SYSTEM_PROMPT,
         user: tailoredCvUserMessage({
           company: job.company,
@@ -83,12 +83,17 @@ export class TailoredCvService {
     } catch (error) {
       throw error instanceof ClaudeError ? failure(error.failure) : error;
     }
+    // The flatter answer the model wrote, held to the full schema: links must be http or https, and so on.
+    const output = tailoredCvOutputSchema.safeParse(fromModelOutput(result.output));
+    if (!output.success) {
+      throw failure('invalid');
+    }
     const now = new Date();
     await this.tailoredCvs.upsert(
       {
         jobId,
         userId,
-        ...result.output,
+        ...output.data,
         language,
         edited: false,
         model: result.model,

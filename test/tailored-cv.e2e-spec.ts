@@ -61,6 +61,10 @@ const CONTENT = {
 
 const CHANGES = [{ change: 'Put the NestJS work first.', reason: 'The posting requires NestJS.' }];
 
+/** An answer as the model writes it: an empty string wherever the CV has nothing (the flatter model schema). */
+const asModel = (output: object): unknown =>
+  JSON.parse(JSON.stringify(output, (_key, value: unknown) => (value === null ? '' : value)));
+
 describe('Tailored CV (e2e)', () => {
   const claude = new FakeAnthropic();
   let app: INestApplication<App>;
@@ -106,7 +110,7 @@ describe('Tailored CV (e2e)', () => {
 
   /** Has Ada's job tailored, as Claude would answer. */
   async function tailored(jobId: string, output: unknown = { content: CONTENT, changes: CHANGES }) {
-    claude.answer(output);
+    claude.answer(asModel(output));
     return (await generate(ada, jobId).expect(200)).body as Record<string, unknown>;
   }
 
@@ -152,7 +156,7 @@ describe('Tailored CV (e2e)', () => {
     });
     await http.post(`/jobs/${job}/analysis`).set('Cookie', ada.cookie).send({ language: 'es' }).expect(200);
 
-    claude.answer({ content: CONTENT, changes: CHANGES });
+    claude.answer(asModel({ content: CONTENT, changes: CHANGES }));
     expect((await generate(ada, job, 'es').expect(200)).body).toMatchObject({ language: 'es' });
     const content = claude.requests[1].body.messages[0].content;
     expect(content).toContain('<analysis>\n- Kubernetes (required, missing)\n</analysis>');
@@ -204,7 +208,7 @@ describe('Tailored CV (e2e)', () => {
   it('says what is missing before calling Claude', async () => {
     const job = await createJob(ada);
     const noDescription = await createJob(ada, null);
-    claude.answer({ content: CONTENT, changes: CHANGES });
+    claude.answer(asModel({ content: CONTENT, changes: CHANGES }));
 
     expect((await read(ada, job).expect(404)).body.error).toBe('tailored_cv_not_found');
     expect((await edit(ada, job, CONTENT).expect(404)).body.error).toBe('tailored_cv_not_found');
@@ -249,12 +253,19 @@ describe('Tailored CV (e2e)', () => {
     });
 
     it('saves nothing cut short, or that does not pass the schema', async () => {
-      claude.answer({ content: CONTENT, changes: CHANGES }, { stopReason: 'max_tokens' });
+      claude.answer(asModel({ content: CONTENT, changes: CHANGES }), { stopReason: 'max_tokens' });
       await expectFailure('tailoring_invalid');
-      claude.answer({ content: { ...CONTENT, header: { ...CONTENT.header, name: '' } }, changes: CHANGES });
+      claude.answer(asModel({ content: { ...CONTENT, header: { ...CONTENT.header, name: '' } }, changes: CHANGES }));
       await expectFailure('tailoring_invalid');
       const skills = Array.from({ length: 9 }, () => CONTENT.skills[0]);
-      claude.answer({ content: { ...CONTENT, skills }, changes: [] });
+      claude.answer(asModel({ content: { ...CONTENT, skills }, changes: [] }));
+      await expectFailure('tailoring_invalid');
+      // The model writes links as text; the full schema still takes only http and https.
+      const badLink = { ...CONTENT.header, links: [{ label: 'Site', url: 'javascript:alert(1)' }] };
+      claude.answer(asModel({ content: { ...CONTENT, header: badLink }, changes: [] }));
+      await expectFailure('tailoring_invalid');
+      // A null where the model schema wants text does not pass either.
+      claude.answer({ content: CONTENT, changes: CHANGES });
       await expectFailure('tailoring_invalid');
       claude.answer({ content: CONTENT });
       await expectFailure('tailoring_invalid');
@@ -286,7 +297,7 @@ describe('Tailored CV (e2e)', () => {
       const adas = await createJob(ada);
       await tailored(adas);
       claude.reset();
-      claude.answer({ content: CONTENT, changes: CHANGES });
+      claude.answer(asModel({ content: CONTENT, changes: CHANGES }));
 
       await read(grace, adas).expect(404);
       await generate(grace, adas).expect(404);
