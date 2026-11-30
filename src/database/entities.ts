@@ -11,6 +11,7 @@ import { Job } from '../jobs/job.entity.js';
 import { LearningItemSkill } from '../learning/learning-item-skill.entity.js';
 import { LearningItem } from '../learning/learning-item.entity.js';
 import { Skill } from '../learning/skill.entity.js';
+import { TailoredCv } from '../tailored-cv/tailored-cv.entity.js';
 import { Task } from '../tasks/task.entity.js';
 import { User } from '../users/user.entity.js';
 
@@ -33,4 +34,5 @@ export const entities: NonNullable<DataSourceOptions['entities']> = [
   LearningItemSkill,
   UserCv,
   JobAnalysis,
+  TailoredCv,
 ];
