@@ -3,12 +3,13 @@
 Kairo is a job search companion: track applications, get prepared, and act on the right opportunity in time.
 This repository is the API. The web app lives in `kairo-web`.
 
-> **Status:** v0.5 Learning. Accounts; every job posting tracked through its stages, with its history, the next
+> **Status:** v0.6 AI analysis. Accounts; every job posting tracked through its stages, with its history, the next
 > follow-up, a comparison with the user's criteria and a warning about possible duplicates; tasks, optionally linked
-> to a job; contacts, linked to any number of jobs, with a log of conversations and a next follow-up; and learning
-> items (videos, courses, articles, books and projects) with their status and the skills they train, one of them
-> marked as the study focus. `GET /today` returns the open tasks, the follow-ups of jobs and contacts, and the study
-> focus, for the user's Today screen.
+> to a job; contacts, linked to any number of jobs, with a log of conversations and a next follow-up; learning items
+> (videos, courses, articles, books and projects) with their status and the skills they train, one of them marked as
+> the study focus; and the user's CV as text, which Claude compares with a job's description: the fit, each
+> requirement met or missing, and the topics to prepare. `GET /today` returns the open tasks, the follow-ups of jobs
+> and contacts, and the study focus, for the user's Today screen.
 > The product idea, modules and roadmap are in [`docs/IDEA.md`](docs/IDEA.md).
 
 ## Stack
@@ -18,6 +19,8 @@ This repository is the API. The web app lives in `kairo-web`.
 - [zod 4](https://zod.dev) for request validation, environment variables and the OpenAPI schemas
 - [`@nestjs/authentication`](https://docs.nestjs.com/security/authentication) (cookie sessions) and
   [`@nestjs/authorization`](https://docs.nestjs.com/security/authorization) (policies, deny by default)
+- [`@anthropic-ai/sdk`](https://github.com/anthropics/anthropic-sdk-typescript) for the AI analysis, with a
+  structured output validated against a zod schema
 
 Every choice and its alternatives are recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
@@ -51,6 +54,18 @@ pnpm start:dev
   ```
 
   After that, the endpoint is closed for good, and only the admin creates accounts.
+
+## AI analysis
+
+The analysis of a job against the CV is optional: everything else works without it. To turn it on, set
+`ANTHROPIC_API_KEY` in `.env` with a key from the [Claude Console](https://platform.claude.com/settings/keys), and
+restart the API. `ANTHROPIC_MODEL` picks the model, `claude-opus-5-5` by default.
+
+- **What leaves the machine:** each analysis sends the job's company, title and description and the user's CV to the
+  Anthropic API, and nothing else. Neither is ever logged.
+- **What it costs:** one call per analysis, roughly ten to fifteen US cents with today's prices.
+- **What is saved:** only an answer that passes the analysis schema; a refusal, a cut-short answer or an invalid one
+  saves nothing (decision 047). The text the model writes is data: it creates nothing until the user clicks.
 
 ## Editor
 
@@ -97,6 +112,9 @@ build the app and migrate that database first, and empty it before each test, so
 (`pnpm db:up`). The tests refuse any database whose name does not end in `_test`, so development data is never
 touched.
 
+They never call Claude: every end-to-end test runs with a fake key against a fake Anthropic server
+(`test/fake-anthropic.ts`), even when `.env` holds a real key (decision 050).
+
 `kairo_test` is created the first time the container starts with an empty volume. On a volume created before that,
 create it once:
 
@@ -114,6 +132,8 @@ src/
   tasks/       the user's tasks, optionally linked to a job
   contacts/    the user's contacts, their links to jobs and the conversation log
   learning/    the user's learning items, their skills and the study focus
+  cv/          the user's CV as text
+  analysis/    the AI analysis of a job against the CV: the call to Claude, its schema and prompt
   today/       GET /today: open and recently done tasks, the follow-ups of jobs and contacts, and the focus
   config/      environment variables, validated at startup
   database/    TypeORM options, naming strategy and migrations
