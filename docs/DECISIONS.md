@@ -941,3 +941,107 @@ email, Admin (for admins), Password, the language, the dark theme and sign-out, 
 
 **Consequences.** Moving between sections takes one click at any width, and the header has room for one more. Changing
 the language or the theme takes two clicks instead of one. No new dependency.
+
+---
+
+## 045. The CV is text kept in Kairo, one per user
+
+- **Date:** 2026-11-30
+- **Status:** Accepted
+
+**Context.** v0.6 compares a posting with the user's CV, and v0.7 will tailor that CV to each posting. The CV is
+personal data: it never goes into the repo.
+
+**Options.** Text the user pastes into a "My CV" screen; a PDF upload kept in the database; or a git-ignored local file
+the API reads.
+
+**Decision.** Plain text, one per user, in a `user_cvs` table, written on a "My CV" screen.
+
+**Consequences.** Cheap to send to the model and easy for v0.7 to reuse. Several accounts each keep their own CV. The
+formatting of a PDF is lost; the content is what the analysis needs. The CV is sent to the Anthropic API with every
+analysis, and the screen says so.
+
+---
+
+## 046. An analysis belongs to a job, and only the latest is kept
+
+- **Date:** 2026-11-30
+- **Status:** Accepted
+
+**Options.** One analysis per job, replaced when run again; every analysis of a job, kept as history; or an analysis of
+pasted text with no job.
+
+**Decision.** One per job, of the job's description, in `job_analyses`. Running it again replaces it. The analysis keeps
+a hash of the CV and of the description it read, so the job's page can say when either changed since.
+
+**Consequences.** The analysis lives where the job is, and feeds Learning, the job's tasks and the CV of v0.7. A job
+needs a description to be analyzed. Earlier analyses are not kept.
+
+---
+
+## 047. The analysis is a fit level, the requirements and what to prepare, acted on by a click
+
+- **Date:** 2026-11-30
+- **Status:** Accepted
+
+**Options.** A fit level with its requirements, gaps and topics to prepare, each turned into a learning item or a task
+by a click; the same with a score from 0 to 100; or the analysis to read only.
+
+**Decision.** A fit level (`high`, `medium`, `low`) with a short reason; each requirement marked as met, partly met or
+missing, with the evidence from the CV and the skill it names; and topics to prepare for the interview. A click turns a
+gap into a learning item with that skill, and a topic into a task on the job. Nothing is created without the click.
+
+**Consequences.** No false precision: 72 against 75 means nothing. The analysis connects to Learning and Today, as the
+roadmap asks, while the user decides what enters them. The model's output is untrusted input (CLAUDE.md, hard rules): it
+is validated against a schema before it is saved, and shown as text only.
+
+---
+
+## 048. The analysis runs in the request, and the page waits
+
+- **Date:** 2026-11-30
+- **Status:** Accepted
+
+**Options.** `POST /jobs/:id/analysis` calls the model and answers when it is done; or the request queues the analysis
+and the page polls until a worker finishes it.
+
+**Decision.** In the request. The page shows the analysis is running and keeps the button disabled. Next.js forwards
+`/api/*` with a 30-second limit by default, so `experimental.proxyTimeout` is raised to cover the model's answer.
+
+**Consequences.** No queue, states or worker, enough for a tool that runs locally. Closing the tab before the answer
+loses that analysis (the model's tokens are still billed); running it again starts over.
+
+---
+
+## 049. Claude through the official SDK, with structured output
+
+- **Date:** 2026-11-30
+- **Status:** Accepted
+
+**Options.** The official `@anthropic-ai/sdk`; or raw HTTP calls to the Messages API.
+
+**Decision.** The official SDK, a new runtime dependency: typed requests and errors, retries, and
+`messages.parse()` with a zod schema, which constrains the model's answer and validates it. The model is
+`claude-opus-5-5` by default, `ANTHROPIC_MODEL` to change it, with a high effort. `ANTHROPIC_API_KEY` is optional:
+without it the API answers 503 `ai_not_configured` and the web app says how to turn analysis on. Refusals use the
+server-side fallback the API offers.
+
+**Consequences.** One call per analysis, at roughly ten to fifteen US cents with today's prices. The core keeps working
+without a key (docs/IDEA.md, principles). The posting is untrusted text that could carry instructions; the schema, the
+validation and the click needed for every action keep it from doing anything but filling in an analysis.
+
+---
+
+## 050. Tests never call Claude: a fake Anthropic server answers them
+
+- **Date:** 2026-11-30
+- **Status:** Accepted
+
+**Options.** A fake analyzer wired into the app for tests; or the real app code pointed at a fake Anthropic HTTP server
+through the SDK's `ANTHROPIC_BASE_URL`.
+
+**Decision.** A fake HTTP server, started by the tests only, answers as the Messages API would: a valid analysis, an
+invalid one, a refusal, an error. The app has no test switch and nothing simulated in it.
+
+**Consequences.** Tests are free, fast and repeatable, and they run the same code a real analysis runs, the schema
+included. A real call is checked by hand, with the user's key, before the version ships.
