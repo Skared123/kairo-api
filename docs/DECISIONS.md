@@ -1020,8 +1020,8 @@ loses that analysis (the model's tokens are still billed); running it again star
 
 **Options.** The official `@anthropic-ai/sdk`; or raw HTTP calls to the Messages API.
 
-**Decision.** The official SDK, a new runtime dependency: typed requests and errors, retries, and
-`messages.parse()` with a zod schema, which constrains the model's answer and validates it. The model is
+**Decision.** The official SDK, a new runtime dependency: typed requests and errors, retries, and a structured output
+built from a zod schema, which constrains the model's answer; the same schema then validates it in code. The model is
 `claude-opus-5-5` by default, `ANTHROPIC_MODEL` to change it, with a high effort. `ANTHROPIC_API_KEY` is optional:
 without it the API answers 503 `ai_not_configured` and the web app says how to turn analysis on. Refusals use the
 server-side fallback the API offers.

@@ -1,4 +1,5 @@
 import type { DataSourceOptions } from 'typeorm';
+import { JobAnalysis } from '../analysis/job-analysis.entity.js';
 import { Session } from '../auth/session.entity.js';
 import { ContactInteraction } from '../contacts/contact-interaction.entity.js';
 import { Contact } from '../contacts/contact.entity.js';
@@ -31,4 +32,5 @@ export const entities: NonNullable<DataSourceOptions['entities']> = [
   LearningItem,
   LearningItemSkill,
   UserCv,
+  JobAnalysis,
 ];

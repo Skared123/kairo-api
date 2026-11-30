@@ -9,7 +9,15 @@ describe('envSchema', () => {
       PORT: 4000,
       DATABASE_URL,
       WEB_ORIGIN: 'http://localhost:3000',
+      ANTHROPIC_MODEL: 'claude-opus-5-5',
     });
+  });
+
+  it('leaves the Anthropic key unset when it is empty, so AI analysis is off', () => {
+    expect(envSchema.parse({ DATABASE_URL, ANTHROPIC_API_KEY: '' }).ANTHROPIC_API_KEY).toBeUndefined();
+    expect(envSchema.parse({ DATABASE_URL, ANTHROPIC_API_KEY: 'sk-ant-example' }).ANTHROPIC_API_KEY).toBe(
+      'sk-ant-example',
+    );
   });
 
   it('turns PORT into a number', () => {
