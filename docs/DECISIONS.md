@@ -1117,3 +1117,59 @@ most common words, with no call to the model.
 
 **Consequences.** A posting in English gets a CV in English while the app stays in Spanish. A wrong guess costs one
 click. The language is saved with the CV.
+
+---
+
+## 055. Password resets and changes are recorded, and the user reads the record
+
+- **Date:** 2026-12-01
+- **Status:** Accepted
+
+**Context.** Decision 026 left a limit: the admin can reset any account and sign in with the temporary password. A
+notice at sign-in, as the backlog proposed, would be read by whoever signs in after the reset, which in a takeover is
+the admin.
+
+**Options.** A record of every reset and password change, kept for the user; the date of the last reset only, with a
+notice; or documenting the limit only.
+
+**Decision.** A record: `account_events` holds each reset by the admin and each change by the user, with its date,
+written in the same transaction as the change. No route deletes or edits it, and no admin route reads it. The user
+sees it on an Account activity page, and a notice on Today shows each reset until it is dismissed.
+
+**Consequences.** A takeover leaves a trace the admin cannot clear through the app: once the user is back in, the
+record shows a reset they did not ask for. Dismissing the notice hides the notice, not the record. Someone with direct
+access to the database can still change it; that is outside what the app can enforce.
+
+---
+
+## 056. The demo data lives in its own account, created by a script
+
+- **Date:** 2026-12-01
+- **Status:** Accepted
+
+**Options.** A script that creates a separate demo account; a script that fills an account the user names; or an
+admin button that creates the demo account. For the AI features: no analysis or tailored CV in the demo, or
+hand-written ones marked as simulated.
+
+**Decision.** `pnpm seed:demo` creates a demo account and fills it with fictional jobs, tasks, contacts, learning items
+and a CV, through the API's own services, so every rule applies. Run again, it deletes the demo account and creates it
+anew; it never touches another account, and it refuses when no admin exists yet. The demo holds no AI output: the
+analysis and the tailored CV are generated for real, when a key is set.
+
+**Consequences.** Anyone can try Kairo in a minute without mixing fictional and real data. Without a key, the demo
+shows the AI features' missing-key notice, as any account would. The demo data is committed and must stay fictional.
+
+---
+
+## 057. The demo account is marked on every page
+
+- **Date:** 2026-12-01
+- **Status:** Accepted
+
+**Options.** A flag on the account and a "Demo" badge in the header; or only the account's name.
+
+**Decision.** `users.is_demo`, true only for the account the seed creates, and a "Demo" badge in the header of every
+page of that account.
+
+**Consequences.** Fictional data is never mistaken for real data, as the rule on simulated content asks. It costs a
+column, a field in `AuthUser` and a badge.
