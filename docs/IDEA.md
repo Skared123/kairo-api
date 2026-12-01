@@ -90,3 +90,6 @@ is reviewed and each idea is either scheduled into the roadmap or dropped.
 - **Jobs board.** A kanban view of the jobs by stage, with drag and drop, on top of the v0.2 API (decision 030).
 - **Demo seed.** Fictional companies and postings, so anyone can try Kairo without typing data first. Set aside in
   v0.2.
+- **Cover letters.** A cover letter for a job, written by Claude from the CV, the posting and its analysis, editable
+  and exportable like the tailored CV, and held to the same rule: nothing the CV does not show. Seen in a similar
+  project during v0.7.
