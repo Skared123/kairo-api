@@ -43,6 +43,7 @@ describe('Authentication (e2e)', () => {
         email: admin.email,
         role: 'admin',
         mustChangePassword: false,
+        isDemo: false,
       });
 
       const cookie = sessionCookie(res.headers['set-cookie']);

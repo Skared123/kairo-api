@@ -36,6 +36,10 @@ export class User {
   @Column({ type: 'timestamptz', nullable: true })
   temporaryPasswordExpiresAt: Date | null;
 
+  /** True only for the demo account `pnpm seed:demo` creates, which the web app marks on every page (decision 057). */
+  @Column({ type: 'boolean', default: false })
+  isDemo: boolean;
+
   /** Null while the account is active. */
   @Column({ type: 'timestamptz', nullable: true })
   deactivatedAt: Date | null;

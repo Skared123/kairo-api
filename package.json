@@ -25,6 +25,7 @@
     "migration:revert": "nest build && pnpm typeorm migration:revert -d dist/database/data-source.js",
     "migration:show": "nest build && pnpm typeorm migration:show -d dist/database/data-source.js",
     "migration:check": "nest build && pnpm typeorm migration:generate src/database/migrations/Check --check -d dist/database/data-source.js",
+    "seed:demo": "nest build && node --env-file-if-exists=.env dist/database/seed-demo.js",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",
