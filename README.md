@@ -3,13 +3,14 @@
 Kairo is a job search companion: track applications, get prepared, and act on the right opportunity in time.
 This repository is the API. The web app lives in `kairo-web`.
 
-> **Status:** v0.6 AI analysis. Accounts; every job posting tracked through its stages, with its history, the next
+> **Status:** v0.7 Tailored CV. Accounts; every job posting tracked through its stages, with its history, the next
 > follow-up, a comparison with the user's criteria and a warning about possible duplicates; tasks, optionally linked
 > to a job; contacts, linked to any number of jobs, with a log of conversations and a next follow-up; learning items
 > (videos, courses, articles, books and projects) with their status and the skills they train, one of them marked as
-> the study focus; and the user's CV as text, which Claude compares with a job's description: the fit, each
-> requirement met or missing, and the topics to prepare. `GET /today` returns the open tasks, the follow-ups of jobs
-> and contacts, and the study focus, for the user's Today screen.
+> the study focus; and the user's CV as text, which Claude compares with a job's description (the fit, each
+> requirement met or missing, and the topics to prepare) and tailors to it in the Harvard format, editable by
+> sections. `GET /today` returns the open tasks, the follow-ups of jobs and contacts, and the study focus, for the
+> user's Today screen.
 > The product idea, modules and roadmap are in [`docs/IDEA.md`](docs/IDEA.md).
 
 ## Stack
@@ -55,17 +56,20 @@ pnpm start:dev
 
   After that, the endpoint is closed for good, and only the admin creates accounts.
 
-## AI analysis
+## AI features
 
-The analysis of a job against the CV is optional: everything else works without it. To turn it on, set
-`ANTHROPIC_API_KEY` in `.env` with a key from the [Claude Console](https://platform.claude.com/settings/keys), and
-restart the API. `ANTHROPIC_MODEL` picks the model, `claude-opus-5-5` by default.
+The analysis of a job against the CV and the tailored CV are optional: everything else works without them. To turn
+them on, set `ANTHROPIC_API_KEY` in `.env` with a key from the
+[Claude Console](https://platform.claude.com/settings/keys), and restart the API. `ANTHROPIC_MODEL` picks the model,
+`claude-opus-5-5` by default.
 
-- **What leaves the machine:** each analysis sends the job's company, title and description and the user's CV to the
-  Anthropic API, and nothing else. Neither is ever logged.
-- **What it costs:** one call per analysis, roughly ten to fifteen US cents with today's prices.
-- **What is saved:** only an answer that passes the analysis schema; a refusal, a cut-short answer or an invalid one
-  saves nothing (decision 047). The text the model writes is data: it creates nothing until the user clicks.
+- **What leaves the machine:** each analysis or tailored CV sends the job's company, title and description and the
+  user's CV (and, for a tailored CV, the job's analysis) to the Anthropic API, and nothing else. None of it is logged.
+- **What it costs:** one call each, roughly ten to fifteen US cents with today's prices.
+- **What is saved:** only an answer that passes its schema; a refusal, a cut-short answer or an invalid one saves
+  nothing (decision 047). The text the model writes is data: it creates nothing until the user clicks.
+- **Nothing invented:** the tailored CV may choose, reorder and reword only what the CV says, and lists what it
+  changed and why (decision 051). The user still checks it before sending it.
 
 ## Editor
 
@@ -133,7 +137,9 @@ src/
   contacts/    the user's contacts, their links to jobs and the conversation log
   learning/    the user's learning items, their skills and the study focus
   cv/          the user's CV as text
-  analysis/    the AI analysis of a job against the CV: the call to Claude, its schema and prompt
+  ai/          the call to Claude every AI feature shares, and GET /ai/status
+  analysis/    the AI analysis of a job against the CV: its schema and prompt
+  tailored-cv/ the CV tailored to a job in the Harvard format: its schema, prompt and edits
   today/       GET /today: open and recently done tasks, the follow-ups of jobs and contacts, and the focus
   config/      environment variables, validated at startup
   database/    TypeORM options, naming strategy and migrations
