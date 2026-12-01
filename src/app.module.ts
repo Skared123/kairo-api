@@ -4,6 +4,7 @@ import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { APP_PIPE } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AccountActivityModule } from './account-activity/account-activity.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AnalysisModule } from './analysis/analysis.module.js';
@@ -56,6 +57,7 @@ import { UsersModule } from './users/users.module.js';
     CvModule,
     AnalysisModule,
     TailoredCvModule,
+    AccountActivityModule,
   ],
   controllers: [AppController],
   providers: [

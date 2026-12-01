@@ -2,6 +2,7 @@ import { PasswordHasher, SessionService } from '@nestjs/authentication';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, IsNull, Not, QueryFailedError, type Repository } from 'typeorm';
+import { recordAccountEvent } from '../account-activity/record-account-event.js';
 import type { CreateAccountDto, UpdateAccountDto } from './accounts.schemas.js';
 import { generateTemporaryPassword, temporaryPasswordExpiry } from './temporary-password.js';
 import { User, type UserRole } from './user.entity.js';
@@ -103,18 +104,22 @@ export class AccountsService {
 
   /**
    * Replaces a forgotten (or expired) password with a new temporary one that works for 72 h, forces a change and
-   * ends the account's sessions.
+   * ends the account's sessions. The reset is recorded for the user to see (decision 055).
    */
   async resetPassword(id: string): Promise<string> {
     const temporaryPassword = generateTemporaryPassword();
     const passwordHash = await this.passwordHasher.hash(temporaryPassword);
-    const { affected } = await this.users.update(
-      { id },
-      { passwordHash, mustChangePassword: true, temporaryPasswordExpiresAt: temporaryPasswordExpiry() },
-    );
-    if (!affected) {
-      throw new NotFoundException('Account not found');
-    }
+    await this.dataSource.transaction(async (manager) => {
+      const { affected } = await manager.update(
+        User,
+        { id },
+        { passwordHash, mustChangePassword: true, temporaryPasswordExpiresAt: temporaryPasswordExpiry() },
+      );
+      if (!affected) {
+        throw new NotFoundException('Account not found');
+      }
+      await recordAccountEvent(manager, id, 'password_reset');
+    });
     await this.sessions.revokeAll(id);
     return temporaryPassword;
   }

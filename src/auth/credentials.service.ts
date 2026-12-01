@@ -2,6 +2,7 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, type Repository } from 'typeorm';
+import { recordAccountEvent } from '../account-activity/record-account-event.js';
 import { hasExpiredTemporaryPassword } from '../users/temporary-password.js';
 import { User } from '../users/user.entity.js';
 import type { ChangePasswordDto, SetupDto } from './auth.schemas.js';
@@ -74,7 +75,8 @@ export class CredentialsService {
 
   /**
    * Replaces the user's password after checking the current one, and clears the forced change (decision 016).
-   * A wrong current password is a 400, not a 401, so the web app does not take it for an expired session.
+   * A wrong current password is a 400, not a 401, so the web app does not take it for an expired session. The change is
+   * recorded for the user to see (decision 055).
    */
   async changePassword(userId: string, { currentPassword, newPassword }: ChangePasswordDto): Promise<User> {
     const user = await this.users.findOneByOrFail({ id: userId });
@@ -85,6 +87,10 @@ export class CredentialsService {
     user.passwordHash = await this.passwordHasher.hash(newPassword);
     user.mustChangePassword = false;
     user.temporaryPasswordExpiresAt = null;
-    return this.users.save(user);
+    return this.dataSource.transaction(async (manager) => {
+      const saved = await manager.save(user);
+      await recordAccountEvent(manager, userId, 'password_changed');
+      return saved;
+    });
   }
 }
