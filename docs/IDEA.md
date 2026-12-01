@@ -75,8 +75,10 @@ Personal life (exercise, habits, errands) stays in other tools.
 | v0.5 | Learning: videos, courses and projects, entered by hand |
 | v0.6 | AI analysis of a pasted posting against the CV |
 | v0.7 | Tailored CV in Harvard format, PDF export |
+| v0.7.1 | Small items: users told when the admin resets their password, a demo seed, the PDF's contact line |
 | v0.8 | Radar over public job feeds |
 | v0.9 | Weekly metrics |
+| v0.10 | Cover letters, written by Claude from the CV, the posting and its analysis |
 
 The roadmap is a living document. New modules are welcome when they pass the scope rule.
 
@@ -85,11 +87,4 @@ The roadmap is a living document. New modules are welcome when they pass the sco
 New ideas land here first, so they never interrupt the version in progress. When a version ships, the backlog
 is reviewed and each idea is either scheduled into the roadmap or dropped.
 
-- **Tell users when the admin resets their password.** A notice at sign-in ("your password was reset by the admin on
-  …"), so a takeover by the admin is noticed (decision 026). Before any public deployment.
 - **Jobs board.** A kanban view of the jobs by stage, with drag and drop, on top of the v0.2 API (decision 030).
-- **Demo seed.** Fictional companies and postings, so anyone can try Kairo without typing data first. Set aside in
-  v0.2.
-- **Cover letters.** A cover letter for a job, written by Claude from the CV, the posting and its analysis, editable
-  and exportable like the tailored CV, and held to the same rule: nothing the CV does not show. Seen in a similar
-  project during v0.7.
