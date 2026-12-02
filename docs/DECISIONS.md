@@ -1173,3 +1173,88 @@ page of that account.
 
 **Consequences.** Fictional data is never mistaken for real data, as the rule on simulated content asks. It costs a
 column, a field in `AuthUser` and a badge.
+
+---
+
+## 058. The target companies live in the database, added by their careers page
+
+- **Date:** 2026-12-01
+- **Status:** Accepted
+
+**Context.** The Radar needs the list of companies to watch, which is personal data (CLAUDE.md, privacy).
+
+**Options.** In the database, one list per user, managed from the app; or a git-ignored local file.
+
+**Decision.** In the database (`radar_sources`), added from the Radar page by pasting the company's careers page on
+Greenhouse, Lever or Ashby. Kairo reads the provider and the board's name from the URL and fetches the board once
+before saving it, so a typo is caught at once.
+
+**Consequences.** The list follows the same rules as every other record: one per user, isolation tests, nothing in the
+repository. A company on another provider, or with its own careers site, cannot be added in v0.8.
+
+---
+
+## 059. New postings land in a Radar inbox, and one click adds them to the jobs
+
+- **Date:** 2026-12-01
+- **Status:** Accepted
+
+**Context.** The roadmap said new postings land in Jobs as "to review". A large company can publish hundreds.
+
+**Options.** A Radar inbox, where each posting is added to the jobs or dismissed; or straight into Jobs.
+
+**Decision.** An inbox (`radar_postings`). **Add to jobs** creates the job "to review", with a new source, `radar`, and
+the possible duplicates of decision 031; **Dismiss** hides it for good. Today shows how many postings are waiting.
+
+**Consequences.** The jobs list holds only postings the user chose, so Metrics (v0.9) counts real choices, and can
+tell the Radar's from the rest by their source. It costs one click per posting.
+
+---
+
+## 060. One Radar filter per user: title keywords and remote only
+
+- **Date:** 2026-12-01
+- **Status:** Accepted
+
+**Options.** One filter for the whole Radar; a filter per company; or no filter.
+
+**Decision.** One filter per user (`radar_settings`): words a title must contain (any of them; none means any title),
+words that rule a title out, and **Remote only**, from what each board says (Greenhouse says nothing, so its location
+must contain "remote"). Only postings that pass are stored.
+
+**Consequences.** One place to tune, and an inbox without the roles that are not for the user. A filter change applies
+from the next check on; postings skipped before arrive then, if they are still published.
+
+---
+
+## 061. The Radar checks once a day, at the first chance
+
+- **Date:** 2026-12-01
+- **Status:** Accepted
+
+**Context.** Kairo runs on a laptop that is not always on.
+
+**Options.** Every hour, check whether the last run is older than 24 hours; only a **Check now** button; or a cron at a
+fixed hour.
+
+**Decision.** `@nestjs/schedule` (the first-party package, 12.x, for NestJS 12; it brings the `cron` package): one
+minute after the API starts and then every hour, every user whose last check is older than 24 hours is checked. A
+**Check now** button runs it at any time. A per-user advisory lock keeps two checks from overlapping.
+`RADAR_AUTO_CHECK=false` turns the schedule off.
+
+**Consequences.** A check happens every day the API runs, whatever the hour. One new dependency. The API runs as a
+single process, so the schedule needs no distributed lock.
+
+---
+
+## 062. Tests never call the real job boards
+
+- **Date:** 2026-12-01
+- **Status:** Accepted
+
+**Decision.** As with Claude (decision 050), tests point the board clients at a fake job board server
+(`test/fake-job-boards.ts`, and its copy in kairo-web's `e2e/`), through `RADAR_GREENHOUSE_URL`, `RADAR_LEVER_URL`
+and `RADAR_ASHBY_URL`, which default to the real APIs. The schedule is off in tests.
+
+**Consequences.** Tests are fast, stable and never reveal a company to a provider. The real boards are checked by hand
+before each release, as Claude is.

@@ -37,7 +37,7 @@ that fit my current commitments, contract type). Each posting is measured agains
 | **Learning** | Videos, courses, articles and side projects to work on, with status and the skill each one trains | Later, skill gaps found in postings become study items |
 | **AI analysis** | What a posting asks for, how my CV compares, how to prepare | Feeds Learning and interview prep in Today |
 | **CV** | A version tailored to each posting, Harvard format, exportable to PDF | Uses each posting's analysis |
-| **Radar** | Daily check of target companies' public job feeds (Greenhouse, Lever, Ashby) | New postings land in Jobs as "to review" |
+| **Radar** | Daily check of target companies' public job feeds (Greenhouse, Lever, Ashby) | New postings land in a Radar inbox; one click adds them to Jobs as "to review" |
 | **Metrics** | Applications per week, response rate, results by source, with vs. without a contact | Shows what is working |
 
 ## Scope rule
