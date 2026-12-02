@@ -3,14 +3,15 @@
 Kairo is a job search companion: track applications, get prepared, and act on the right opportunity in time.
 This repository is the API. The web app lives in `kairo-web`.
 
-> **Status:** v0.7 Tailored CV. Accounts; every job posting tracked through its stages, with its history, the next
-> follow-up, a comparison with the user's criteria and a warning about possible duplicates; tasks, optionally linked
-> to a job; contacts, linked to any number of jobs, with a log of conversations and a next follow-up; learning items
-> (videos, courses, articles, books and projects) with their status and the skills they train, one of them marked as
-> the study focus; and the user's CV as text, which Claude compares with a job's description (the fit, each
-> requirement met or missing, and the topics to prepare) and tailors to it in the Harvard format, editable by
-> sections. `GET /today` returns the open tasks, the follow-ups of jobs and contacts, and the study focus, for the
-> user's Today screen.
+> **Status:** v0.7.1. Accounts, with a record of every password reset and change that only the user reads; every
+> job posting tracked through its stages, with its history, the next follow-up, a comparison with the user's
+> criteria and a warning about possible duplicates; tasks, optionally linked to a job; contacts, linked to any
+> number of jobs, with a log of conversations and a next follow-up; learning items (videos, courses, articles,
+> books and projects) with their status and the skills they train, one of them marked as the study focus; and the
+> user's CV as text, which Claude compares with a job's description (the fit, each requirement met or missing, and
+> the topics to prepare) and tailors to it in the Harvard format, editable by sections. `GET /today` returns the
+> open tasks, the follow-ups of jobs and contacts, and the study focus, for the user's Today screen.
+> `pnpm seed:demo` creates a demo account with fictional data.
 > The product idea, modules and roadmap are in [`docs/IDEA.md`](docs/IDEA.md).
 
 ## Stack
@@ -56,6 +57,16 @@ pnpm start:dev
 
   After that, the endpoint is closed for good, and only the admin creates accounts.
 
+## Demo account
+
+`pnpm seed:demo` creates an account to try Kairo with, filled with fictional jobs, tasks, contacts, learning items and
+a CV, dated from the day it runs. It prints the email, `demo@kairo.example`, and a temporary password, changed at the
+first sign-in. The web app marks the account with a **Demo** badge on every page (decisions 056 and 057).
+
+- **It needs the admin first**, so the demo account never becomes the first account, and it never touches any other.
+- **Run again**, it deletes the demo account with all its data and creates it anew.
+- **No AI output:** the demo holds no analysis or tailored CV. They are generated for real, when a key is set.
+
 ## AI features
 
 The analysis of a job against the CV and the tailored CV are optional: everything else works without them. To turn
@@ -85,6 +96,9 @@ API and the web app, run the tests and regenerate the web app's API types. **Kai
   A route without a declaration is denied.
 - **The admin manages accounts** (`/admin/users`): creates them with a temporary password shown once, changes roles,
   deactivates and reactivates them, and resets forgotten passwords. The admin never sees what users keep in the app.
+- **Every password reset and change is recorded** for the account's user, who reads it in `GET /account/activity`
+  (the web app's Account activity page); a reset shows a notice until the user dismisses it. No route edits or deletes
+  the record, and the admin cannot read it, so a reset the user did not ask for gets noticed (decision 055).
 - **A temporary password must be changed** at the first sign-in. Until then, every route but `GET /auth/me`,
   `POST /auth/password` and `POST /auth/sign-out` answers 403 with `error: "password_change_required"`.
 - **Browsers** may call the API only from `WEB_ORIGIN` (kairo-web, `http://localhost:3000` by default): CORS allows
@@ -103,6 +117,7 @@ API and the web app, run the tests and regenerate the web app's API types. **Kai
 | `pnpm migration:generate src/database/migrations/Name` | Generates a migration from the entity changes |
 | `pnpm migration:run` / `pnpm migration:revert` | Applies the pending migrations, or reverts the last one |
 | `pnpm migration:check` | Fails when the entities and the migrations disagree |
+| `pnpm seed:demo` | Creates the demo account, or starts it over (see [Demo account](#demo-account)) |
 
 ## Tests
 
@@ -132,6 +147,7 @@ docker exec kairo-db createdb -U kairo -O kairo kairo_test
 src/
   auth/        sign-in, sessions and the password-change rule
   users/       the User entity and the admin's account management
+  account-activity/ the record of password resets and changes each user reads
   jobs/        job postings, their stages and history, the criteria and duplicate detection
   tasks/       the user's tasks, optionally linked to a job
   contacts/    the user's contacts, their links to jobs and the conversation log
@@ -142,7 +158,7 @@ src/
   tailored-cv/ the CV tailored to a job in the Harvard format: its schema, prompt and edits
   today/       GET /today: open and recently done tasks, the follow-ups of jobs and contacts, and the focus
   config/      environment variables, validated at startup
-  database/    TypeORM options, naming strategy and migrations
+  database/    TypeORM options, naming strategy, migrations and the demo seed
 test/          end-to-end tests and their helpers
 docs/          product idea, decisions and designs
 ```
