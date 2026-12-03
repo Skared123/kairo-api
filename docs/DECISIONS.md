@@ -1324,3 +1324,72 @@ the period does not count in it.
 **Decision.** HTML bars, one per week with its number, and the same data as a table for screen readers.
 
 **Consequences.** No new dependency for one series of a few dozen bars. A richer chart would need its own decision.
+
+---
+
+## 067. A cover letter is written in parts, with the CV behind each claim
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+
+**Context.** v0.10 has Claude write a cover letter for a posting. A letter speaks for the user, so whatever it says
+about them must be true.
+
+**Options.** A letter in parts (greeting, paragraphs, closing) with a list of each claim about the user and where it
+comes from; the same parts without that list; or the letter as one free text.
+
+**Decision.** Parts, as a structured output held to a schema (decision 049), with the evidence: every statement about
+the user, each with its source in the CV or the user's note. The rules of decision 051 apply: nothing the CV or the
+note does not show, and the contact details copied exactly.
+
+**Consequences.** The user checks the letter claim by claim instead of rereading the CV against it. The parts are what
+the edit form and the print page lay out. The evidence describes the letter as generated, not later edits.
+
+---
+
+## 068. An optional note gives Claude what the CV cannot
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+
+**Options.** An optional note before generating: why this company, what to stress, who will read it; or only the CV,
+the posting and its analysis.
+
+**Decision.** An optional note of up to 1,000 characters, sent with the generation and saved with the letter, so
+generating again starts from it. Claude treats it as the user's own words: a fact it may use, cited as "Your note".
+
+**Consequences.** A letter can say why this company, which no CV does. Without a note the letter still comes out, more
+general. The note is personal data: it lives only in the database and is sent to Claude with the rest.
+
+---
+
+## 069. The letter is copied as text or printed as a PDF
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+
+**Options.** Copy as text and download a PDF; copy only; or the PDF only.
+
+**Decision.** Both. **Copy text** puts the greeting, the paragraphs, the closing and the name on the clipboard, for a
+form's cover letter field. **Download PDF** uses a print page like the tailored CV's (decision 053), with the sender's
+details and the day at the top.
+
+**Consequences.** Kairo covers both kinds of application form with no new dependency. The PDF depends a little on the
+browser, as the tailored CV's does: one is checked by hand in Safari before v0.10 ships.
+
+---
+
+## 070. One cover letter per job, editable by parts
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+
+**Options.** One letter per job, editable; every generation kept as a version to choose from; or one letter that can
+only be generated again.
+
+**Decision.** One letter per job, in `cover_letters`, editable: the greeting, each paragraph, the closing and the
+sender's details, held to the same schema. Generating again replaces it; when the user edited it, the web app asks
+first. As with the tailored CV (decision 052).
+
+**Consequences.** A small fix costs nothing, and the user has the last word on every line. Earlier letters are not
+kept, like analyses and tailored CVs (decision 046).
