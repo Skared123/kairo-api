@@ -13,5 +13,7 @@ import { JobsService } from './jobs.service.js';
   imports: [TypeOrmModule.forFeature([Job, JobStageChange, JobCriteria])],
   controllers: [JobsController, CriteriaController],
   providers: [JobsService, CriteriaService],
+  // The Radar adds jobs from its inbox through the same service (decision 059).
+  exports: [JobsService, CriteriaService],
 })
 export class JobsModule {}

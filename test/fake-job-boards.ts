@@ -1,8 +1,8 @@
-import { createServer, type Server } from 'node:http';
+import { createServer, type Server, type ServerResponse } from 'node:http';
 import type { BoardProvider } from '../src/radar/boards/board-posting.js';
 
 /** What one board answers. */
-type Reply = { kind: 'json'; body: unknown } | { kind: 'raw'; status: number; text: string };
+type Reply = ({ kind: 'json'; body: unknown } | { kind: 'raw'; status: number; text: string }) & { delayMs?: number };
 
 /** The paths each provider serves its list on, under the provider's own prefix (see vitest.config.e2e.ts). */
 const ROUTES: Record<BoardProvider, RegExp> = {
@@ -29,20 +29,28 @@ export class FakeJobBoards {
       const path = req.url ?? '';
       this.requests.push(path);
       const reply = this.find(path);
-      if (!reply) {
-        res.writeHead(404, { 'content-type': 'text/plain' });
-        res.end('Not Found');
+      if (reply?.delayMs) {
+        setTimeout(() => this.send(res, reply), reply.delayMs);
         return;
       }
-      if (reply.kind === 'raw') {
-        res.writeHead(reply.status, { 'content-type': 'application/json' });
-        res.end(reply.text);
-        return;
-      }
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify(reply.body));
+      this.send(res, reply);
     });
     await new Promise<void>((resolve) => this.server!.listen(port, '127.0.0.1', resolve));
+  }
+
+  private send(res: ServerResponse, reply: Reply | undefined): void {
+    if (!reply) {
+      res.writeHead(404, { 'content-type': 'text/plain' });
+      res.end('Not Found');
+      return;
+    }
+    if (reply.kind === 'raw') {
+      res.writeHead(reply.status, { 'content-type': 'application/json' });
+      res.end(reply.text);
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(reply.body));
   }
 
   async stop(): Promise<void> {
@@ -55,8 +63,8 @@ export class FakeJobBoards {
   }
 
   /** The board answers this JSON body, as the provider would. */
-  answer(provider: BoardProvider, board: string, body: unknown): void {
-    this.boards.set(`${provider}/${board}`, { kind: 'json', body });
+  answer(provider: BoardProvider, board: string, body: unknown, { delayMs }: { delayMs?: number } = {}): void {
+    this.boards.set(`${provider}/${board}`, { kind: 'json', body, delayMs });
   }
 
   /** The board answers this status and raw text. */

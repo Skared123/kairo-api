@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type { Repository } from 'typeorm';
+import { IsNull, type Repository } from 'typeorm';
 import { Contact } from '../contacts/contact.entity.js';
 import { OPEN_STATUSES } from '../jobs/job.enums.js';
 import { Job } from '../jobs/job.entity.js';
 import { LearningItem } from '../learning/learning-item.entity.js';
+import { RadarPosting } from '../radar/radar-posting.entity.js';
 import { Task } from '../tasks/task.entity.js';
 
 /**
@@ -24,7 +25,13 @@ export class TodayService {
     @InjectRepository(Job) private readonly jobs: Repository<Job>,
     @InjectRepository(Contact) private readonly contacts: Repository<Contact>,
     @InjectRepository(LearningItem) private readonly learning: Repository<LearningItem>,
+    @InjectRepository(RadarPosting) private readonly radarPostings: Repository<RadarPosting>,
   ) {}
+
+  /** How many new postings wait in the Radar's inbox, leaving out those their board no longer lists (decision 059). */
+  radarNewFor(userId: string): Promise<number> {
+    return this.radarPostings.countBy({ userId, status: 'new', closedAt: IsNull() });
+  }
 
   /** Open tasks by due day (those without one last), then the recently done ones. */
   tasksFor(userId: string): Promise<Task[]> {

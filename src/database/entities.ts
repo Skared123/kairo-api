@@ -11,6 +11,7 @@ import { JobStageChange } from '../jobs/job-stage-change.entity.js';
 import { Job } from '../jobs/job.entity.js';
 import { LearningItemSkill } from '../learning/learning-item-skill.entity.js';
 import { LearningItem } from '../learning/learning-item.entity.js';
+import { RadarPosting } from '../radar/radar-posting.entity.js';
 import { RadarSettings } from '../radar/radar-settings.entity.js';
 import { RadarSource } from '../radar/radar-source.entity.js';
 import { Skill } from '../learning/skill.entity.js';
@@ -41,4 +42,5 @@ export const entities: NonNullable<DataSourceOptions['entities']> = [
   AccountEvent,
   RadarSource,
   RadarSettings,
+  RadarPosting,
 ];

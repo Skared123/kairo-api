@@ -42,6 +42,8 @@ export const todaySchema = z.object({
   contactFollowUps: z.array(contactFollowUpSchema),
   /** The study item marked as focus, or null (decision 042). */
   focus: focusSchema.nullable(),
+  /** The Radar's new postings still on their boards, waiting in its inbox (decision 059). */
+  radarNew: z.int(),
 });
 export type TodayResponse = z.infer<typeof todaySchema>;
 

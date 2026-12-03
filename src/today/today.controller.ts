@@ -25,17 +25,19 @@ export class TodayController {
   @Get()
   @ApiOkResponse({ standardSchema: todaySchema })
   async get(@CurrentUser('id') userId: string): Promise<TodayResponse> {
-    const [tasks, followUps, contactFollowUps, focus] = await Promise.all([
+    const [tasks, followUps, contactFollowUps, focus, radarNew] = await Promise.all([
       this.today.tasksFor(userId),
       this.today.followUpsFor(userId),
       this.today.contactFollowUpsFor(userId),
       this.today.focusFor(userId),
+      this.today.radarNewFor(userId),
     ]);
     return {
       tasks: tasks.map(toTaskResponse),
       followUps: followUps.map(toFollowUpResponse),
       contactFollowUps: contactFollowUps.map(toContactFollowUpResponse),
       focus: focus && toFocusResponse(focus),
+      radarNew,
     };
   }
 }

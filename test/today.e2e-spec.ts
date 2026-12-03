@@ -77,7 +77,7 @@ describe('Today (e2e)', () => {
   }
 
   it('is empty for a new account', async () => {
-    expect(await today(ada)).toEqual({ tasks: [], followUps: [], contactFollowUps: [], focus: null });
+    expect(await today(ada)).toEqual({ tasks: [], followUps: [], contactFollowUps: [], focus: null, radarNew: 0 });
   });
 
   it('lists open tasks with or without a day, and those done in the last 48 hours', async () => {
@@ -194,7 +194,7 @@ describe('Today (e2e)', () => {
       await createContact(ada, { name: 'Margaret Hamilton', nextFollowUpOn: '2026-12-01' });
       await createItem(ada, { title: 'NestJS Fundamentals', isFocus: true });
 
-      expect(await today(grace)).toEqual({ tasks: [], followUps: [], contactFollowUps: [], focus: null });
+      expect(await today(grace)).toEqual({ tasks: [], followUps: [], contactFollowUps: [], focus: null, radarNew: 0 });
       expect(await today(ada)).toMatchObject({ tasks: [{}], followUps: [{}], contactFollowUps: [{}], focus: {} });
     });
 
@@ -205,7 +205,7 @@ describe('Today (e2e)', () => {
       await createItem(ada, { title: 'NestJS Fundamentals', isFocus: true });
       await dataSource.getRepository(User).update({ id: grace.id }, { role: 'admin' });
 
-      expect(await today(grace)).toEqual({ tasks: [], followUps: [], contactFollowUps: [], focus: null });
+      expect(await today(grace)).toEqual({ tasks: [], followUps: [], contactFollowUps: [], focus: null, radarNew: 0 });
     });
   });
 });

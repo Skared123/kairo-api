@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { text } from '../jobs/jobs.schemas.js';
 import { BOARD_PROVIDERS, type BoardProvider } from './boards/board-posting.js';
 import { BOARD_ERRORS } from './boards/job-boards.js';
+import { RADAR_POSTING_STATUSES, type RadarPosting } from './radar-posting.entity.js';
 import type { RadarSettings } from './radar-settings.entity.js';
 import type { RadarSource } from './radar-source.entity.js';
 
@@ -104,5 +105,60 @@ export function toSettingsResponse(settings: RadarSettings | null): SettingsResp
     excludeKeywords: settings.excludeKeywords,
     remoteOnly: settings.remoteOnly,
     lastRunAt: settings.lastRunAt?.toISOString() ?? null,
+  };
+}
+
+/** What POST /radar/check answers. */
+export const checkSummarySchema = z.object({
+  checked: z.int(),
+  newPostings: z.int(),
+  failed: z.int(),
+});
+
+/** The most postings GET /radar/postings returns, newest first. */
+export const MAX_INBOX = 500;
+
+export const listPostingsQuerySchema = z.strictObject({
+  status: z.enum(RADAR_POSTING_STATUSES).default('new'),
+});
+export type ListPostingsQuery = z.infer<typeof listPostingsQuerySchema>;
+
+/** A posting in the inbox (decision 059). Its description stays out of the list: the job gets it when added. */
+export const postingSchema = z.object({
+  id: z.uuid(),
+  source: z.object({ id: z.uuid(), company: z.string(), provider: z.enum(BOARD_PROVIDERS) }),
+  title: z.string(),
+  url: z.string().nullable(),
+  location: z.string().nullable(),
+  remote: z.boolean().nullable(),
+  team: z.string().nullable(),
+  publishedAt: z.iso.datetime().nullable(),
+  firstSeenAt: z.iso.datetime(),
+  /** Set when the board no longer lists it. */
+  closedAt: z.iso.datetime().nullable(),
+  status: z.enum(RADAR_POSTING_STATUSES),
+  jobId: z.uuid().nullable(),
+  /** Whether one of the user's jobs already has this posting's URL. */
+  alreadyInJobs: z.boolean(),
+});
+export type PostingResponse = z.infer<typeof postingSchema>;
+
+/** `posting.source` must be loaded. */
+export function toPostingResponse(posting: RadarPosting, alreadyInJobs: boolean): PostingResponse {
+  const source = posting.source!;
+  return {
+    id: posting.id,
+    source: { id: source.id, company: source.company, provider: source.provider },
+    title: posting.title,
+    url: posting.url,
+    location: posting.location,
+    remote: posting.remote,
+    team: posting.team,
+    publishedAt: posting.publishedAt?.toISOString() ?? null,
+    firstSeenAt: posting.firstSeenAt.toISOString(),
+    closedAt: posting.closedAt?.toISOString() ?? null,
+    status: posting.status,
+    jobId: posting.jobId,
+    alreadyInJobs,
   };
 }
