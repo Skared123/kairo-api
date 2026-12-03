@@ -5,6 +5,7 @@ import { Session } from '../auth/session.entity.js';
 import { ContactInteraction } from '../contacts/contact-interaction.entity.js';
 import { Contact } from '../contacts/contact.entity.js';
 import { JobContact } from '../contacts/job-contact.entity.js';
+import { CoverLetter } from '../cover-letters/cover-letter.entity.js';
 import { UserCv } from '../cv/user-cv.entity.js';
 import { JobCriteria } from '../jobs/job-criteria.entity.js';
 import { JobStageChange } from '../jobs/job-stage-change.entity.js';
@@ -39,6 +40,7 @@ export const entities: NonNullable<DataSourceOptions['entities']> = [
   UserCv,
   JobAnalysis,
   TailoredCv,
+  CoverLetter,
   AccountEvent,
   RadarSource,
   RadarSettings,
