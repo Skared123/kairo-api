@@ -16,6 +16,7 @@ import { envSchema, type Env } from './config/env.schema.js';
 import { buildDataSourceOptions } from './database/database.config.js';
 import { JobsModule } from './jobs/jobs.module.js';
 import { LearningModule } from './learning/learning.module.js';
+import { MetricsModule } from './metrics/metrics.module.js';
 import { RadarModule } from './radar/radar.module.js';
 import { TailoredCvModule } from './tailored-cv/tailored-cv.module.js';
 import { TasksModule } from './tasks/tasks.module.js';
@@ -63,6 +64,7 @@ import { UsersModule } from './users/users.module.js';
     TailoredCvModule,
     AccountActivityModule,
     RadarModule,
+    MetricsModule,
   ],
   controllers: [AppController],
   providers: [
