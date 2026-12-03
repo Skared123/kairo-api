@@ -25,8 +25,14 @@ export class RadarSourcesService {
     private readonly boards: JobBoards,
   ) {}
 
+  /** By name, ignoring case: "globex" sits between "Acme" and "Initech". */
   list(userId: string): Promise<RadarSource[]> {
-    return this.sources.find({ where: { userId }, order: { company: 'ASC', createdAt: 'ASC' } });
+    return this.sources
+      .createQueryBuilder('source')
+      .where('source.userId = :userId', { userId })
+      .orderBy('LOWER(source.company)', 'ASC')
+      .addOrderBy('source.createdAt', 'ASC')
+      .getMany();
   }
 
   /**

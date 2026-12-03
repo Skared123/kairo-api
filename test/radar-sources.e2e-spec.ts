@@ -57,14 +57,17 @@ describe('Radar sources (e2e)', () => {
     expect(await list(ada)).toEqual([res.body]);
   });
 
-  it('takes the name the user gives, and lists companies by name', async () => {
+  it('takes the name the user gives, and lists companies by name, ignoring case', async () => {
     boards.answer('lever', 'globex', []);
     boards.answer('ashby', 'Initech', { apiVersion: '1', jobs: [] });
-    await add(ada, { url: 'jobs.lever.co/globex', company: '  Globex  ' }).expect(201);
+    boards.answer('greenhouse', 'acmerobotics', EMPTY_GREENHOUSE);
     await add(ada, { url: 'https://jobs.ashbyhq.com/Initech', company: '' }).expect(201);
+    await add(ada, { url: 'jobs.lever.co/globex', company: '  globex  ' }).expect(201);
+    await add(ada, { url: 'boards.greenhouse.io/acmerobotics', company: 'Acme Robotics' }).expect(201);
 
     expect((await list(ada)).map(({ company, provider }) => [company, provider])).toEqual([
-      ['Globex', 'lever'],
+      ['Acme Robotics', 'greenhouse'],
+      ['globex', 'lever'],
       ['Initech', 'ashby'],
     ]);
   });
