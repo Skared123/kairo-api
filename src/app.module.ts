@@ -2,6 +2,7 @@ import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { APP_PIPE } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AccountActivityModule } from './account-activity/account-activity.module.js';
@@ -48,6 +49,8 @@ import { UsersModule } from './users/users.module.js';
     // Deny by default: every route needs @Can(), @Can.Anyone() or @Public(). It must come after AuthenticationModule,
     // whose guard sets the user it checks; the module refuses to start otherwise.
     AuthorizationModule.forRoot(),
+    // Once, here only: each forRoot() would run every job again (decision 061).
+    ScheduleModule.forRoot(),
     AuthModule,
     UsersModule,
     JobsModule,

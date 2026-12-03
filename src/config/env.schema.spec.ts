@@ -10,7 +10,14 @@ describe('envSchema', () => {
       DATABASE_URL,
       WEB_ORIGIN: 'http://localhost:3000',
       ANTHROPIC_MODEL: 'claude-opus-5-5',
+      RADAR_AUTO_CHECK: true,
     });
+  });
+
+  it("turns the Radar's daily check off only with RADAR_AUTO_CHECK=false", () => {
+    expect(envSchema.parse({ DATABASE_URL, RADAR_AUTO_CHECK: 'false' }).RADAR_AUTO_CHECK).toBe(false);
+    expect(envSchema.parse({ DATABASE_URL, RADAR_AUTO_CHECK: 'true' }).RADAR_AUTO_CHECK).toBe(true);
+    expect(() => envSchema.parse({ DATABASE_URL, RADAR_AUTO_CHECK: 'no' })).toThrow();
   });
 
   it('leaves the Anthropic key unset when it is empty, so AI analysis is off', () => {

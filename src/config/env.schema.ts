@@ -35,6 +35,11 @@ export const envSchema = z.object({
   RADAR_GREENHOUSE_URL: z.url({ protocol: /^https?$/ }).optional(),
   RADAR_LEVER_URL: z.url({ protocol: /^https?$/ }).optional(),
   RADAR_ASHBY_URL: z.url({ protocol: /^https?$/ }).optional(),
+  /** The Radar's daily check (decision 061). On unless set to false, as the end-to-end tests do. */
+  RADAR_AUTO_CHECK: z
+    .enum(['true', 'false'], { error: 'must be true or false' })
+    .default('true')
+    .transform((value) => value === 'true'),
 });
 
 export type Env = z.infer<typeof envSchema>;

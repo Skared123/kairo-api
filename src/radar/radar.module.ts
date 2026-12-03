@@ -5,6 +5,7 @@ import { JobBoards } from './boards/job-boards.js';
 import { RadarCheckService } from './radar-check.service.js';
 import { RadarPosting } from './radar-posting.entity.js';
 import { RadarPostingsService } from './radar-postings.service.js';
+import { RadarScheduler } from './radar-scheduler.js';
 import { RadarSettings } from './radar-settings.entity.js';
 import { RadarSettingsService } from './radar-settings.service.js';
 import { RadarSource } from './radar-source.entity.js';
@@ -15,7 +16,14 @@ import { RadarController } from './radar.controller.js';
 @Module({
   imports: [TypeOrmModule.forFeature([RadarSource, RadarSettings, RadarPosting]), JobsModule],
   controllers: [RadarController],
-  providers: [JobBoards, RadarSourcesService, RadarSettingsService, RadarCheckService, RadarPostingsService],
+  providers: [
+    JobBoards,
+    RadarSourcesService,
+    RadarSettingsService,
+    RadarCheckService,
+    RadarPostingsService,
+    RadarScheduler,
+  ],
   exports: [JobBoards, RadarCheckService],
 })
 export class RadarModule {}

@@ -21,6 +21,8 @@ export default defineConfig({
       RADAR_GREENHOUSE_URL: 'http://127.0.0.1:4198/greenhouse',
       RADAR_LEVER_URL: 'http://127.0.0.1:4198/lever',
       RADAR_ASHBY_URL: 'http://127.0.0.1:4198/ashby',
+      // The daily check stays off: tests call RadarScheduler.checkDueUsers() themselves.
+      RADAR_AUTO_CHECK: 'false',
     },
     // Test files share one database, so they run one after another.
     fileParallelism: false,
