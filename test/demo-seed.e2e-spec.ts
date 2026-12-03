@@ -6,12 +6,14 @@ import { ContactInteraction } from '../src/contacts/contact-interaction.entity.j
 import { Contact } from '../src/contacts/contact.entity.js';
 import { JobContact } from '../src/contacts/job-contact.entity.js';
 import { UserCv } from '../src/cv/user-cv.entity.js';
-import { buildDemoData, DEMO_ACCOUNT } from '../src/database/demo/demo-data.js';
+import { buildDemoData, DEMO_ACCOUNT, relativeDay, stageTime } from '../src/database/demo/demo-data.js';
 import { DemoSeedRefused, seedDemo } from '../src/database/demo/seed-demo.js';
 import { JobCriteria } from '../src/jobs/job-criteria.entity.js';
 import { JobStageChange } from '../src/jobs/job-stage-change.entity.js';
 import { Job } from '../src/jobs/job.entity.js';
 import { LearningItem } from '../src/learning/learning-item.entity.js';
+import { APPLIED_STATUSES } from '../src/metrics/metrics.schemas.js';
+import { MetricsService } from '../src/metrics/metrics.service.js';
 import { Task } from '../src/tasks/task.entity.js';
 import { User } from '../src/users/user.entity.js';
 import { createTestApp, insertUser, sessionCookie } from './create-test-app.js';
@@ -94,6 +96,17 @@ describe('Demo seed (e2e)', () => {
     const acme = await dataSource.getRepository(Job).findOneByOrFail({ userId, company: 'Acme Robotics' });
     expect(acme).toMatchObject({ status: 'interviewing', nextFollowUpOn: '2026-12-01' });
 
+    // The history happened on the days the data tells, and the job was created and last moved with it.
+    const history = await dataSource
+      .getRepository(JobStageChange)
+      .find({ where: { jobId: acme.id }, order: { changedAt: 'ASC' } });
+    const acmeStages = data.jobs.find((job) => job.key === 'acme')!.stages;
+    expect(history.map((change) => [change.toStatus, change.changedAt])).toEqual(
+      acmeStages.map(([status, daysAgo]) => [status, stageTime(TODAY, daysAgo)]),
+    );
+    expect(acme.createdAt).toEqual(stageTime(TODAY, acmeStages[0][1]));
+    expect(acme.updatedAt).toEqual(stageTime(TODAY, acmeStages[acmeStages.length - 1][1]));
+
     expect(await count(Task, { userId })).toBe(data.tasks.length);
     const done = await dataSource.getRepository(Task).findBy({ userId });
     expect(done.filter((task) => task.doneAt).length).toBe(data.tasks.filter((task) => task.done).length);
@@ -108,6 +121,35 @@ describe('Demo seed (e2e)', () => {
     expect(await count(LearningItem, { userId, isFocus: true })).toBe(1);
     expect((await dataSource.getRepository(UserCv).findOneByOrFail({ userId })).content).toBe(data.cv);
     expect(await dataSource.getRepository(JobCriteria).findOneByOrFail({ userId })).toMatchObject({ remoteOnly: true });
+  });
+
+  it('gives Metrics applications spread over the past weeks', async () => {
+    await adminWithAJob();
+    const today = new Date();
+    await seedDemo(app, today);
+    const { id: userId } = await users().findOneByOrFail({ email: DEMO_ACCOUNT.email });
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const metrics = await app.get(MetricsService).metrics(userId, { weeks: 12, timeZone });
+
+    // Each application falls in the week of its day: the first stage at "applied" or beyond.
+    const applied = data.jobs.flatMap(({ stages }) => {
+      const stage = stages.find(([status]) => (APPLIED_STATUSES as readonly string[]).includes(status));
+      return stage ? [monday(relativeDay(today, -stage[1]))] : [];
+    });
+    const expected = metrics.weekly.map(({ weekStart }) => applied.filter((week) => week === weekStart).length);
+    expect(metrics.weekly.map((week) => week.applications)).toEqual(expected);
+    expect(metrics.totals.applications).toBe(applied.length);
+    expect(metrics.weekly.filter((week) => week.applications > 0).length).toBeGreaterThanOrEqual(6);
+    // The oldest application is 11 weeks back, on today's weekday: the default period's first week.
+    expect(metrics.weekly[0].applications).toBeGreaterThan(0);
+
+    // Every section has something to show.
+    expect(metrics.totals.responses).toBeGreaterThan(0);
+    expect(metrics.totals.offers).toBeGreaterThan(0);
+    expect(metrics.totals.medianDaysToRespond).not.toBeNull();
+    expect(metrics.bySource.length).toBeGreaterThanOrEqual(4);
+    expect(metrics.byContact.withContact.applications).toBeGreaterThan(0);
+    expect(metrics.byContact.withoutContact.applications).toBeGreaterThan(0);
   });
 
   it('starts over when run again, and never touches another account', async () => {
@@ -128,3 +170,10 @@ describe('Demo seed (e2e)', () => {
     expect(jobs.map((job) => job.company)).toEqual(['Analytical Engines']);
   });
 });
+
+/** The Monday of a calendar day's week, both YYYY-MM-DD. */
+function monday(day: string): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+  return date.toISOString().slice(0, 10);
+}

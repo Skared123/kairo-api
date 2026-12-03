@@ -14,10 +14,16 @@ import type { createTaskSchema } from '../../tasks/tasks.schemas.js';
 /** The demo account. `.example` is reserved, so the address can never belong to anyone. */
 export const DEMO_ACCOUNT = { name: 'Demo', email: 'demo@kairo.example' } as const;
 
-/** A job, keyed so tasks and contacts can point at it. Created in its first stage, then moved through the rest. */
+/** A stage of a job's history, and how many days before today the job reached it. */
+export type DemoStage = [status: JobStatus, daysAgo: number];
+
+/**
+ * A job, keyed so tasks and contacts can point at it. Created in its first stage, then moved through the rest, each
+ * on its own day, so Metrics has weeks to show (v0.9).
+ */
 export interface DemoJob {
   key: string;
-  stages: [JobStatus, ...JobStatus[]];
+  stages: [DemoStage, ...DemoStage[]];
   fields: Omit<z.input<typeof createJobSchema>, 'status'>;
 }
 
@@ -47,6 +53,11 @@ export function relativeDay(today: Date, offset: number): string {
   const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** When a stage was reached: 10:00 in the machine's time zone, `daysAgo` calendar days before today. */
+export function stageTime(today: Date, daysAgo: number): Date {
+  return new Date(today.getFullYear(), today.getMonth(), today.getDate() - daysAgo, 10);
 }
 
 const CV = `Alex Rivera
@@ -86,7 +97,7 @@ export function buildDemoData(today: Date): DemoData {
     jobs: [
       {
         key: 'acme',
-        stages: ['to_review', 'to_apply', 'applied', 'interviewing'],
+        stages: [['to_review', 24], ['to_apply', 22], ['applied', 19], ['interviewing', 6]],
         fields: {
           company: 'Acme Robotics',
           title: 'Senior Fullstack Engineer',
@@ -123,7 +134,7 @@ Nice to have
       },
       {
         key: 'globex',
-        stages: ['to_review', 'to_apply', 'applied'],
+        stages: [['to_review', 9], ['to_apply', 7], ['applied', 5]],
         fields: {
           company: 'Globex',
           title: 'Backend Engineer, Payments',
@@ -152,7 +163,7 @@ Requirements
       },
       {
         key: 'initech',
-        stages: ['to_review', 'to_apply'],
+        stages: [['to_review', 8], ['to_apply', 4]],
         fields: {
           company: 'Initech',
           title: 'Frontend Engineer (React)',
@@ -180,7 +191,7 @@ You have
       },
       {
         key: 'hooli',
-        stages: ['to_review'],
+        stages: [['to_review', 2]],
         fields: {
           company: 'Hooli',
           title: 'Staff Software Engineer, Platform',
@@ -199,7 +210,7 @@ Requirements
       },
       {
         key: 'contoso',
-        stages: ['to_review', 'to_apply', 'applied', 'interviewing', 'offer'],
+        stages: [['to_review', 52], ['to_apply', 50], ['applied', 47], ['interviewing', 33], ['offer', 3]],
         fields: {
           company: 'Contoso Health',
           title: 'Fullstack Developer',
@@ -225,7 +236,7 @@ Requirements
       },
       {
         key: 'pied-piper',
-        stages: ['to_review', 'to_apply', 'applied', 'rejected'],
+        stages: [['to_review', 40], ['to_apply', 38], ['applied', 36], ['rejected', 29]],
         fields: {
           company: 'Pied Piper',
           title: 'Senior Node.js Engineer',
@@ -240,7 +251,7 @@ Requirements
       },
       {
         key: 'vandelay',
-        stages: ['to_review', 'discarded'],
+        stages: [['to_review', 30], ['discarded', 29]],
         fields: {
           company: 'Vandelay Industries',
           title: 'PHP Developer',
@@ -253,7 +264,7 @@ Requirements
       },
       {
         key: 'umbrella',
-        stages: ['to_review'],
+        stages: [['to_review', 11]],
         fields: {
           company: 'Umbrella Labs',
           title: 'Software Engineer, Developer Tools',
@@ -269,6 +280,77 @@ Requirements
 - Open source contributions are a plus.`,
           nextFollowUpOn: day(12),
           nextFollowUpNote: 'Check whether the role is still open',
+        },
+      },
+      // Older applications, so the history spans the weeks Metrics shows.
+      {
+        key: 'fabrikam',
+        stages: [['to_review', 79], ['applied', 77], ['rejected', 63]],
+        fields: {
+          company: 'Fabrikam',
+          title: 'Fullstack Developer',
+          url: 'https://jobs.example/fabrikam/fullstack-developer',
+          source: 'linkedin',
+          workMode: 'remote',
+          location: 'Remote, Mexico',
+          description: 'Fullstack role on the booking platform of a travel company: React, Node.js and PostgreSQL.',
+          notes: 'Rejected by email, no interview.',
+        },
+      },
+      {
+        key: 'tailspin',
+        stages: [['to_review', 72], ['applied', 70]],
+        fields: {
+          company: 'Tailspin Toys',
+          title: 'Frontend Engineer',
+          url: 'https://jobs.example/tailspin-toys/frontend-engineer',
+          source: 'linkedin',
+          workMode: 'hybrid',
+          location: 'Guadalajara, Jalisco',
+          description: 'Frontend engineer for an online toy store, working in Next.js and TypeScript.',
+          notes: 'No answer.',
+        },
+      },
+      {
+        key: 'adventure-works',
+        stages: [['to_review', 63], ['applied', 61], ['interviewing', 50], ['rejected', 42]],
+        fields: {
+          company: 'Adventure Works',
+          title: 'Senior Backend Engineer',
+          url: 'https://jobs.example/adventure-works/senior-backend-engineer',
+          source: 'job_board',
+          workMode: 'remote',
+          location: 'Remote, Latin America',
+          description: 'Backend engineer for the inventory services of an outdoor gear retailer, in Node.js.',
+          notes: 'Two interviews; they chose someone with more Kubernetes experience.',
+        },
+      },
+      {
+        key: 'wide-world',
+        stages: [['to_review', 57], ['applied', 56]],
+        fields: {
+          company: 'Wide World Importers',
+          title: 'Software Engineer',
+          url: 'https://jobs.example/wide-world-importers/software-engineer',
+          source: 'company_site',
+          workMode: 'remote',
+          location: 'Remote, Americas',
+          description: 'Software engineer for the shipment tracking tools of an import company.',
+          notes: 'No answer.',
+        },
+      },
+      {
+        key: 'litware',
+        stages: [['to_review', 27], ['applied', 26], ['rejected', 15]],
+        fields: {
+          company: 'Litware',
+          title: 'Node.js Engineer',
+          url: 'https://jobs.example/litware/nodejs-engineer',
+          source: 'linkedin',
+          workMode: 'remote',
+          location: 'Remote',
+          description: 'Node.js engineer for the reporting API of a business software company.',
+          notes: 'Rejected after the take-home exercise.',
         },
       },
     ],

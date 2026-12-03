@@ -15,7 +15,7 @@ import { createTaskSchema } from '../../tasks/tasks.schemas.js';
 import { TasksService } from '../../tasks/tasks.service.js';
 import { AccountsService } from '../../users/accounts.service.js';
 import { User } from '../../users/user.entity.js';
-import { buildDemoData, DEMO_ACCOUNT } from './demo-data.js';
+import { buildDemoData, DEMO_ACCOUNT, stageTime } from './demo-data.js';
 
 /** Why the seed stopped without touching anything. */
 export class DemoSeedRefused extends Error {}
@@ -31,7 +31,8 @@ export interface DemoAccountCredentials {
  * with all its data (`ON DELETE CASCADE`), so running it again starts over; no other account is ever touched.
  *
  * Every record goes through the schema of its route and then the service behind it, so the seed follows the same rules
- * as a user typing the data. Dates are set from `today`.
+ * as a user typing the data. Dates are set from `today`. The one thing written afterwards is when each job's stages
+ * were reached: the services stamp every move with the current time, and the demo's story spans past weeks.
  */
 export async function seedDemo(app: INestApplicationContext, today = new Date()): Promise<DemoAccountCredentials> {
   const users = app.get(DataSource).getRepository(User);
@@ -61,17 +62,20 @@ async function fill(app: INestApplicationContext, userId: string, today: Date): 
   const data = buildDemoData(today);
   const get = <T>(type: new (...args: never[]) => T) => app.get(type, { strict: false });
   const jobs = get(JobsService);
+  const dataSource = app.get(DataSource);
 
   await get(CvService).save(userId, saveCvSchema.parse({ content: data.cv }));
   await get(CriteriaService).save(userId, saveCriteriaSchema.parse(data.criteria));
 
   const jobIds = new Map<string, string>();
   for (const { key, stages, fields } of data.jobs) {
-    const [first, ...rest] = stages;
+    const [[first], ...rest] = stages;
     const job = await jobs.create(userId, createJobSchema.parse({ ...fields, status: first }));
-    for (const status of rest) {
+    for (const [status] of rest) {
       await jobs.changeStatus(userId, job.id, status);
     }
+    const times = stages.map(([, daysAgo]) => stageTime(today, daysAgo));
+    await backdate(dataSource, job.id, times);
     jobIds.set(key, job.id);
   }
   const jobId = (key: string) => {
@@ -106,4 +110,25 @@ async function fill(app: INestApplicationContext, userId: string, today: Date): 
   for (const item of data.learning) {
     await learning.create(userId, createLearningItemSchema.parse(item));
   }
+}
+
+/**
+ * Moves a demo job's history to the days it tells, oldest stage first, and its creation and last change with it, so
+ * the job list and the job's history agree with Metrics.
+ */
+async function backdate(dataSource: DataSource, jobId: string, times: Date[]): Promise<void> {
+  const changes = (await dataSource.query('SELECT id FROM job_stage_changes WHERE job_id = $1 ORDER BY changed_at', [
+    jobId,
+  ])) as { id: string }[];
+  if (changes.length !== times.length) {
+    throw new Error(`Demo data: job ${jobId} has ${changes.length} stage changes, expected ${times.length}`);
+  }
+  for (const [index, { id }] of changes.entries()) {
+    await dataSource.query('UPDATE job_stage_changes SET changed_at = $2 WHERE id = $1', [id, times[index]]);
+  }
+  await dataSource.query('UPDATE jobs SET created_at = $2, updated_at = $3 WHERE id = $1', [
+    jobId,
+    times[0],
+    times[times.length - 1],
+  ]);
 }

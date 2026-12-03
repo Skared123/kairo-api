@@ -1,4 +1,4 @@
-import { buildDemoData, relativeDay } from './demo-data.js';
+import { buildDemoData, relativeDay, stageTime } from './demo-data.js';
 
 describe('relativeDay', () => {
   const today = new Date(2026, 11, 1, 23, 30);
@@ -12,6 +12,14 @@ describe('relativeDay', () => {
   it('crosses months and years', () => {
     expect(relativeDay(today, 31)).toBe('2027-01-01');
     expect(relativeDay(new Date(2028, 2, 1), -1)).toBe('2028-02-29');
+  });
+});
+
+describe('stageTime', () => {
+  it('is 10:00 in the local time zone, calendar days before today', () => {
+    const today = new Date(2026, 11, 1, 23, 30);
+    expect(stageTime(today, 1)).toEqual(new Date(2026, 10, 30, 10));
+    expect(stageTime(today, 31)).toEqual(new Date(2026, 9, 31, 10));
   });
 });
 
@@ -34,6 +42,20 @@ describe('buildDemoData', () => {
       expect(contact.jobs.every((key) => keys.has(key))).toBe(true);
     }
     expect(data.learning.filter((item) => item.isFocus)).toHaveLength(1);
+  });
+
+  it("tells each job's history in order, one stage per day, all before today", () => {
+    for (const { key, stages } of data.jobs) {
+      const days = stages.map(([, daysAgo]) => daysAgo);
+      expect(
+        days.every((daysAgo) => daysAgo >= 1),
+        key,
+      ).toBe(true);
+      expect(
+        days.every((daysAgo, index) => index === 0 || daysAgo < days[index - 1]),
+        key,
+      ).toBe(true);
+    }
   });
 
   it('uses only reserved domains in its addresses and links', () => {
