@@ -3,15 +3,17 @@
 Kairo is a job search companion: track applications, get prepared, and act on the right opportunity in time.
 This repository is the API. The web app lives in `kairo-web`.
 
-> **Status:** v0.7.1. Accounts, with a record of every password reset and change that only the user reads; every
-> job posting tracked through its stages, with its history, the next follow-up, a comparison with the user's
-> criteria and a warning about possible duplicates; tasks, optionally linked to a job; contacts, linked to any
-> number of jobs, with a log of conversations and a next follow-up; learning items (videos, courses, articles,
-> books and projects) with their status and the skills they train, one of them marked as the study focus; and the
-> user's CV as text, which Claude compares with a job's description (the fit, each requirement met or missing, and
-> the topics to prepare) and tailors to it in the Harvard format, editable by sections. `GET /today` returns the
-> open tasks, the follow-ups of jobs and contacts, and the study focus, for the user's Today screen.
-> `pnpm seed:demo` creates a demo account with fictional data.
+> **Status:** v0.8 Radar. Accounts, with a record of every password reset and change that only the user reads; every
+> job posting tracked through its stages, with its history, the next follow-up, a comparison with the user's criteria
+> and a warning about possible duplicates; tasks, optionally linked to a job; contacts, linked to any number of jobs,
+> with a log of conversations and a next follow-up; learning items (videos, courses, articles, books and projects)
+> with their status and the skills they train, one of them marked as the study focus; and the user's CV as text,
+> which Claude compares with a job's description (the fit, each requirement met or missing, and the topics to
+> prepare) and tailors to it in the Harvard format, editable by sections. `GET /today` returns the open tasks, the
+> follow-ups of jobs and contacts, the study focus and the count of the Radar's new postings, for the user's Today
+> screen. The Radar checks the target companies' public job boards on Greenhouse, Lever and Ashby every day and keeps
+> what passes the user's filter in an inbox, from which a posting becomes a job with one click. `pnpm seed:demo`
+> creates a demo account with fictional data.
 > The product idea, modules and roadmap are in [`docs/IDEA.md`](docs/IDEA.md).
 
 ## Stack
@@ -23,6 +25,7 @@ This repository is the API. The web app lives in `kairo-web`.
   [`@nestjs/authorization`](https://docs.nestjs.com/security/authorization) (policies, deny by default)
 - [`@anthropic-ai/sdk`](https://github.com/anthropics/anthropic-sdk-typescript) for the AI analysis, with a
   structured output validated against a zod schema
+- [`@nestjs/schedule`](https://docs.nestjs.com/techniques/task-scheduling) for the Radar's daily check
 
 Every choice and its alternatives are recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
@@ -82,6 +85,23 @@ them on, set `ANTHROPIC_API_KEY` in `.env` with a key from the
 - **Nothing invented:** the tailored CV may choose, reorder and reword only what the CV says, and lists what it
   changed and why (decision 051). The user still checks it before sending it.
 
+## Radar
+
+The Radar watches the companies the user adds by pasting their careers page on
+[Greenhouse](https://docs.greenhouse.io/job-board.html), [Lever](https://github.com/lever/postings-api) or
+[Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api), whose public job board APIs need no key
+(decisions 058 to 061).
+
+- **When it checks:** one minute after the API starts and then every hour, it checks every user whose last check is
+  older than 24 hours, so a laptop that was off catches up at the first chance. **Check now** runs it at any time.
+  `RADAR_AUTO_CHECK=false` in `.env` turns the daily check off.
+- **What it keeps:** only postings that pass the user's filter (title keywords and remote only), each once, so a
+  dismissed one never comes back. Postings a board stops listing are marked as no longer published.
+- **What leaves the machine:** one request per company to its provider's public API, which learns that someone read
+  that board, and nothing about the user. The list of companies lives only in the database.
+- **What the boards send is untrusted input:** parsed against a schema per provider, cut to a job's limits, links kept
+  only when `https`, and shown as text.
+
 ## Editor
 
 `kairo.code-workspace` opens `kairo-api` and `kairo-web` together in VS Code or an editor built on it, such as
@@ -132,7 +152,8 @@ build the app and migrate that database first, and empty it before each test, so
 touched.
 
 They never call Claude: every end-to-end test runs with a fake key against a fake Anthropic server
-(`test/fake-anthropic.ts`), even when `.env` holds a real key (decision 050).
+(`test/fake-anthropic.ts`), even when `.env` holds a real key (decision 050). Nor do they read a real job board: the
+Radar reads fake ones (`test/fake-job-boards.ts`), and its daily check is off (decision 062).
 
 `kairo_test` is created the first time the container starts with an empty volume. On a volume created before that,
 create it once:
@@ -156,7 +177,8 @@ src/
   ai/          the call to Claude every AI feature shares, and GET /ai/status
   analysis/    the AI analysis of a job against the CV: its schema and prompt
   tailored-cv/ the CV tailored to a job in the Harvard format: its schema, prompt and edits
-  today/       GET /today: open and recently done tasks, the follow-ups of jobs and contacts, and the focus
+  radar/       the Radar: the job board clients, the companies, the filter, the check, the inbox and the schedule
+  today/       GET /today: open and recently done tasks, the follow-ups of jobs and contacts, the focus and the Radar
   config/      environment variables, validated at startup
   database/    TypeORM options, naming strategy, migrations and the demo seed
 test/          end-to-end tests and their helpers
