@@ -17,6 +17,10 @@ export default defineConfig({
       ANTHROPIC_API_KEY: 'sk-ant-fake-key-for-tests',
       ANTHROPIC_BASE_URL: 'http://127.0.0.1:4199',
       ANTHROPIC_MODEL: 'claude-opus-5-5',
+      // The fake job boards of test/fake-job-boards.ts: no test reads a real board (decision 062).
+      RADAR_GREENHOUSE_URL: 'http://127.0.0.1:4198/greenhouse',
+      RADAR_LEVER_URL: 'http://127.0.0.1:4198/lever',
+      RADAR_ASHBY_URL: 'http://127.0.0.1:4198/ashby',
     },
     // Test files share one database, so they run one after another.
     fileParallelism: false,
