@@ -1258,3 +1258,69 @@ and `RADAR_ASHBY_URL`, which default to the real APIs. The schedule is off in te
 
 **Consequences.** Tests are fast, stable and never reveal a company to a provider. The real boards are checked by hand
 before each release, as Claude is.
+
+---
+
+## 063. Applications and responses come from the stage history
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+
+**Context.** Metrics (v0.9) count applications and the response rate. Decision 028 kept every stage change with its
+date for this.
+
+**Options.** From the history: an application is a job that reached "applied" or later, and a response is any move
+past it, a rejection included; the same, with only an interview counting as a response; or a field the user marks.
+
+**Decision.** From the history. An application is a job whose history reaches `applied`, `interviewing`, `offer` or
+`accepted`, dated by the first of those changes. A response is a later move to `interviewing`, `offer`, `accepted` or
+`rejected`: a "no" is an answer too.
+
+**Consequences.** Nothing new to record, and old jobs count too. A rejection without applying is not an application.
+An answer the user never records as a stage change is not counted.
+
+---
+
+## 064. Metrics weeks are counted by the API, in the browser's time zone
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+
+**Context.** A week, like a day (decision 035), depends on the user's time zone, which only the browser knows.
+
+**Options.** The browser sends its time zone and the API groups by week; or the API sends each application's date and
+the browser groups them, as Today does.
+
+**Decision.** `GET /metrics` takes the browser's IANA time zone and counts weeks (Monday to Sunday) with PostgreSQL's
+`AT TIME ZONE`.
+
+**Consequences.** The counting rules stay in the API, with their tests, and the answer stays small. The web app
+fetches the metrics from the browser rather than from a Server Component, since the server does not know the time zone.
+
+---
+
+## 065. Metrics cover the last 4, 12 or 26 weeks
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+
+**Options.** A period to choose among 4, 12 and 26 weeks; always 12 weeks; or the whole history.
+
+**Decision.** 4, 12 or 26 weeks, 12 by default, the current week included. Every figure is about the applications
+made in the period; their responses count whenever they came.
+
+**Consequences.** The last month and the last half year are one click away. A response to an application made before
+the period does not count in it.
+
+---
+
+## 066. The weekly bars are drawn with HTML
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+
+**Options.** Bars drawn with HTML and Tailwind; a chart library such as Recharts; or tables only.
+
+**Decision.** HTML bars, one per week with its number, and the same data as a table for screen readers.
+
+**Consequences.** No new dependency for one series of a few dozen bars. A richer chart would need its own decision.
