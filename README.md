@@ -3,7 +3,7 @@
 Kairo is a job search companion: track applications, get prepared, and act on the right opportunity in time.
 This repository is the API. The web app lives in `kairo-web`.
 
-> **Status:** v0.8 Radar. Accounts, with a record of every password reset and change that only the user reads; every
+> **Status:** v0.9 Metrics. Accounts, with a record of every password reset and change that only the user reads; every
 > job posting tracked through its stages, with its history, the next follow-up, a comparison with the user's criteria
 > and a warning about possible duplicates; tasks, optionally linked to a job; contacts, linked to any number of jobs,
 > with a log of conversations and a next follow-up; learning items (videos, courses, articles, books and projects)
@@ -12,8 +12,10 @@ This repository is the API. The web app lives in `kairo-web`.
 > prepare) and tailors to it in the Harvard format, editable by sections. `GET /today` returns the open tasks, the
 > follow-ups of jobs and contacts, the study focus and the count of the Radar's new postings, for the user's Today
 > screen. The Radar checks the target companies' public job boards on Greenhouse, Lever and Ashby every day and keeps
-> what passes the user's filter in an inbox, from which a posting becomes a job with one click. `pnpm seed:demo`
-> creates a demo account with fictional data.
+> what passes the user's filter in an inbox, from which a posting becomes a job with one click. `GET /metrics` counts,
+> from the jobs' stage history and in the user's time zone, the applications per week of the last 4, 12 or 26 weeks,
+> the response rate, the interviews, the offers and the median days to respond, and the results by source and with
+> or without a contact. `pnpm seed:demo` creates a demo account with fictional data.
 > The product idea, modules and roadmap are in [`docs/IDEA.md`](docs/IDEA.md).
 
 ## Stack
@@ -63,8 +65,9 @@ pnpm start:dev
 ## Demo account
 
 `pnpm seed:demo` creates an account to try Kairo with, filled with fictional jobs, tasks, contacts, learning items and
-a CV, dated from the day it runs. It prints the email, `demo@kairo.example`, and a temporary password, changed at the
-first sign-in. The web app marks the account with a **Demo** badge on every page (decisions 056 and 057).
+a CV, dated from the day it runs; its jobs' history spans the past eleven weeks, so Metrics has something to show. It
+prints the email, `demo@kairo.example`, and a temporary password, changed at the first sign-in. The web app marks the
+account with a **Demo** badge on every page (decisions 056 and 057).
 
 - **It needs the admin first**, so the demo account never becomes the first account, and it never touches any other.
 - **Run again**, it deletes the demo account with all its data and creates it anew.
@@ -101,6 +104,18 @@ The Radar watches the companies the user adds by pasting their careers page on
   that board, and nothing about the user. The list of companies lives only in the database.
 - **What the boards send is untrusted input:** parsed against a schema per provider, cut to a job's limits, links kept
   only when `https`, and shown as text.
+
+## Metrics
+
+`GET /metrics?weeks=12&timeZone=America/Mexico_City` is computed on request from what the user already records, the
+history of each job's stages, and never stored (decisions 063 to 065; the design is in
+[`docs/design/v0.9-metrics.md`](docs/design/v0.9-metrics.md)).
+
+- **An application** is a job moved to Applied or a later stage, dated by the first such move. **A response** is a
+  later move to Interviewing, Offer, Accepted or Rejected: a "no" is an answer too.
+- **Weeks** run Monday to Sunday in the time zone the web app sends, the browser's own. The period is the last 4, 12
+  or 26 weeks, the current one included, and every number is about the applications made in it.
+- **A job with a contact** has one linked to it now: when the link was made is not recorded.
 
 ## Editor
 
@@ -179,6 +194,7 @@ src/
   tailored-cv/ the CV tailored to a job in the Harvard format: its schema, prompt and edits
   radar/       the Radar: the job board clients, the companies, the filter, the check, the inbox and the schedule
   today/       GET /today: open and recently done tasks, the follow-ups of jobs and contacts, the focus and the Radar
+  metrics/     GET /metrics: applications per week, responses, and the results by source and with or without a contact
   config/      environment variables, validated at startup
   database/    TypeORM options, naming strategy, migrations and the demo seed
 test/          end-to-end tests and their helpers
