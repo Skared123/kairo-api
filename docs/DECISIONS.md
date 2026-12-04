@@ -1502,3 +1502,30 @@ saved with a new position field.
 
 **Consequences.** No API change: the board sits on the v0.2 API, as decision 030 expected. A card cannot be placed by
 hand within its column.
+
+---
+
+## 077. GitHub Actions runs every check in both repositories, with the actions pinned by commit
+
+- **Date:** 2026-12-04
+- **Status:** Accepted
+
+**Context.** Both repositories are public and carry lint, formatting, type checks, unit tests and end-to-end tests,
+but nothing ran them except the author's machine. The web app's Playwright suite needs the real API next to it
+(decision 027) and a PostgreSQL database.
+
+**Options.** For the web app: every check including Playwright, checking out `kairo-api` beside it; or every check but
+Playwright, without the API. For the actions: pinned to a commit, with Dependabot proposing updates; or pinned to a
+major tag such as `@v7`.
+
+**Decision.** One `CI` workflow per repository, on every push to `main` and every pull request. The API runs lint,
+formatting, types, Vitest, the end-to-end suite and `migration:check`, on a PostgreSQL service with the
+`kairo_test` database. The web app checks out `kairo-api` from `main` beside it, as decision 003 lays them out, and
+runs lint, formatting, types, Vitest and the whole Playwright suite on the same service; the report and traces of a
+failure are kept a week. Every action is pinned to a commit with its version in a comment, as GitHub's security
+guide advises, and Dependabot proposes their updates in one weekly pull request. The API declares its pnpm version in
+`packageManager`, as the web app already did, so both install the same pnpm.
+
+**Consequences.** A moved tag cannot change what runs. The web run takes about ten minutes and tests against the
+API's `main`: a change that needs both repositories passes once the API's half is pushed, and an API change that
+breaks the web app shows on the web app's next run. npm dependencies are still updated by hand.

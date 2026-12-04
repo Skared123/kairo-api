@@ -1,0 +1,12 @@
+# Dependabot proposes updates to the GitHub Actions the CI pins by commit (decision 077), in one weekly pull request.
+# npm dependencies are updated by hand: each one is read before it is taken.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"

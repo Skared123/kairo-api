@@ -1,5 +1,7 @@
 # Kairo API
 
+[![CI](https://github.com/Skared123/kairo-api/actions/workflows/ci.yml/badge.svg)](https://github.com/Skared123/kairo-api/actions/workflows/ci.yml)
+
 Kairo is a job search companion: track applications, get prepared, and act on the right opportunity in time.
 This repository is the API. The web app lives in `kairo-web`.
 
@@ -152,7 +154,7 @@ API and the web app, run the tests and regenerate the web app's API types. **Kai
 | `pnpm build` | Compiles to `dist/` |
 | `pnpm lint` | oxlint, with type-aware rules |
 | `pnpm typecheck` | Type-checks the code and the tests; `pnpm build` compiles the code alone |
-| `pnpm format` | Formats the code and the tests with Prettier, at 120 columns |
+| `pnpm format` | Formats the code and the tests with Prettier, at 120 columns; `pnpm format:check` only checks |
 | `pnpm test` | Unit tests |
 | `pnpm test:e2e` | End-to-end tests against the `kairo_test` database (see below) |
 | `pnpm db:up` / `pnpm db:down` | Starts or stops the PostgreSQL container |
@@ -183,6 +185,9 @@ create it once:
 ```bash
 docker exec kairo-db createdb -U kairo -O kairo kairo_test
 ```
+
+GitHub Actions runs lint, formatting, types, both test suites and `migration:check` on every push to `main` and every
+pull request (`.github/workflows/ci.yml`, decision 077).
 
 ## Project layout
 

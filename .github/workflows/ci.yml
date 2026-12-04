@@ -1,0 +1,61 @@
+# Lint, formatting, types, unit and end-to-end tests on every push to main and every pull request (decision 077).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, types and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # The end-to-end database, as docker-compose.yml runs it, already named *_test.
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_USER: kairo
+          POSTGRES_PASSWORD: kairo
+          POSTGRES_DB: kairo_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kairo -d kairo_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://kairo:kairo@localhost:5432/kairo_test
+    steps:
+      # Actions are pinned to a commit, with its version in a comment; Dependabot proposes updates.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      # The pnpm version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm test
+      # Builds the app and migrates the test database first (test/global-setup.ts).
+      - run: pnpm test:e2e
+      # The entities match the migrations: nothing left to generate.
+      - run: pnpm migration:check
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}

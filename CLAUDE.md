@@ -58,6 +58,8 @@ Local layout: a plain parent folder (not a git repo) groups both clones.
   tests run on Vitest (`vi.fn()`, not `jest.fn()`). Lint is oxlint, formatting is Prettier at 120 columns
   (`pnpm format`), and `pnpm typecheck` checks the tests' types too (decision 071). The docs index is
   https://docs.nestjs.com/llms.txt, with a markdown page per chapter.
+- GitHub Actions runs every check on each push to `main` and each pull request (decision 077). Actions are pinned to
+  a commit with the version in a comment; Dependabot proposes their updates.
 - Prefer first-party `@nestjs/*` packages when one exists for the job, and check its docs page first.
 
 ## Privacy
