@@ -1529,3 +1529,79 @@ guide advises, and Dependabot proposes their updates in one weekly pull request.
 **Consequences.** A moved tag cannot change what runs. The web run takes about ten minutes and tests against the
 API's `main`: a change that needs both repositories passes once the API's half is pushed, and an API change that
 breaks the web app shows on the web app's next run. npm dependencies are still updated by hand.
+
+---
+
+## 078. An interview is a record of its own, at a moment in time
+
+- **Date:** 2026-12-04
+- **Status:** Accepted
+
+**Context.** The Today module promises the upcoming interviews and their prep (`docs/IDEA.md`), but an interview was
+only the `interviewing` stage of a job, with no day or time. Unlike a task's day (decision 033), an interview has an
+hour, and the hour depends on the time zone.
+
+**Options.** An `interviews` table, several per job; a "next interview" date and time on the job, like its next
+follow-up; or a time added to tasks, some of them marked as interviews.
+
+**Decision.** An `interviews` table: each one belongs to a job and its user, with `starts_at` as a `timestamptz`, an
+optional duration, its kind (`screening`, `technical`, `behavioral`, `team`, `final`, `other`), its format (`video`,
+`phone`, `in_person`), a location, notes for before and a debrief for after. Deleting the job deletes its interviews.
+The browser shows the moment in its own time zone, as it picks its own day (decision 035).
+
+**Consequences.** Every round is kept with what was learned from it, and Today can show the time of each. Tasks stay
+calendar days. A canceled interview is deleted rather than marked: Kairo records the search, not the calendar.
+
+---
+
+## 079. Today shows the upcoming interviews, with the job's open tasks as their prep
+
+- **Date:** 2026-12-04
+- **Status:** Accepted
+
+**Options.** Each interview with its job's open tasks, among them the analysis' topics turned into tasks (decision
+047); a prep checklist of its own on each interview; or the interview alone, with the prep on the job page.
+
+**Decision.** `GET /today` answers the interviews that started less than 24 hours ago or start later, of jobs in an
+open stage. The browser puts them first in Today and Next 7 days, each card listing its job's open tasks and linking to
+the job's analysis. The card only lists the tasks; they keep their checkboxes in their own sections.
+
+**Consequences.** One place for pending work: what to prepare is a task, whether written by hand or taken from the
+analysis. The prep cannot be told apart by round, which a note on the interview covers. The answer needs nothing new
+for the prep, since the tasks are already in it.
+
+---
+
+## 080. Scheduling an interview offers to move the job to Interviewing
+
+- **Date:** 2026-12-04
+- **Status:** Accepted
+
+**Options.** A checkbox in the scheduling form, checked by default, that moves the stage in the same step; the API
+moving the job on every interview; or the interview and the stage kept apart.
+
+**Decision.** `POST /jobs/:jobId/interviews` takes `moveToInterviewing`. With it, a job in `to_review`, `to_apply` or
+`applied` moves to `interviewing` in the interview's transaction, through the jobs service, and the move is recorded
+in the history (decision 028). A job in any other stage is left as it is. The form shows the checkbox, checked, only
+for those three stages.
+
+**Consequences.** The usual case takes one step, and Metrics counts the move (decision 063). The user can still keep
+the stage, for instance when the "interview" is an informal chat. The flag never moves a job back or out of a closed
+stage.
+
+---
+
+## 081. The interviewers are the job's contacts
+
+- **Date:** 2026-12-04
+- **Status:** Accepted
+
+**Options.** One or more of the contacts linked to the job (decision 036), in an `interview_contacts` table; or a free
+text field with the names.
+
+**Decision.** `interview_contacts` links an interview to contacts linked to its job; any other contact answers 400
+`contact_not_linked`. Someone new is added as a contact of the job first. Unlinking a contact from the job later keeps
+it on the interviews it was in.
+
+**Consequences.** The person carries their conversations, their reminders and now their interviews, and the job page
+links to them. Adding an interviewer takes one more step when they are not a contact yet.

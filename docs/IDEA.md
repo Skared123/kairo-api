@@ -81,6 +81,7 @@ Personal life (exercise, habits, errands) stays in other tools.
 | v0.10 | Cover letters, written by Claude from the CV, the posting and its analysis |
 | v0.10.1 | Small items: the code style held at 120 columns, old type errors in the API tests, the two flaky end-to-end tests, Lever boards hosted in Europe |
 | v0.11 | Jobs board: a kanban view of the jobs by stage, with drag and drop, on top of the v0.2 API (decision 030) |
+| v0.12 | Interviews: each round with its day, time and interviewers, and the upcoming ones on Today with their prep |
 
 The roadmap is a living document. New modules are welcome when they pass the scope rule.
 
@@ -89,4 +90,4 @@ The roadmap is a living document. New modules are welcome when they pass the sco
 New ideas land here first, so they never interrupt the version in progress. When a version ships, the backlog
 is reviewed and each idea is either scheduled into the roadmap or dropped.
 
-Nothing waiting: the review after v0.10 scheduled the jobs board as v0.11.
+Nothing waiting: the review after v0.11 scheduled the interviews as v0.12, the last part of the Today module.
