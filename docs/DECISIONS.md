@@ -1437,3 +1437,68 @@ with Lever's parser, and the web app names it "Lever EU". The end-to-end tests p
 **Consequences.** One enum value and no new column: the provider still says where to read and where the careers page
 is. A board of the same name in each region is two companies. Undoing the migration removes the EU companies, since
 PostgreSQL cannot drop an enum value from a type in use.
+
+---
+
+## 073. The jobs board drags with dnd-kit, and every card has a "Move to" menu
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+
+**Context.** v0.11 adds a kanban board of the jobs (decision 030). Moving a card between columns has to work with a
+mouse, on a phone and with the keyboard.
+
+**Options.** `@dnd-kit/react` with a "Move to" menu on each card; the browser's own drag and drop with the same menu,
+no dependency; or the menu alone, no dragging. `@dnd-kit/core` is dnd-kit's legacy line, and Atlassian's Pragmatic
+drag and drop is listed as deprecated and declares no React version.
+
+**Decision.** `@dnd-kit/react` (0.5.3 when chosen), pinned exactly since it is still 0.x: React 19, pointer and
+keyboard sensors, no install script. Every card also has a **Move to…** menu with the other stages.
+
+**Consequences.** Dragging works with a mouse, a finger and the keyboard; the menu covers screen readers and anyone who
+would rather not drag. One more dependency, and a 0.x one: a newer version is read before it is taken.
+
+---
+
+## 074. The board is a view of the jobs page, kept in the URL
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+
+**Options.** A **Table | Board** switch on `/jobs`, kept in the URL; or a page of its own, `/jobs/board`.
+
+**Decision.** A switch on `/jobs`: `?view=board`, with the search and the sorting kept. The stage tabs stay with the
+table, since each column of the board is a stage.
+
+**Consequences.** One page, one header, one search for both views, and a board view that can be linked or bookmarked.
+
+---
+
+## 075. The board shows the open stages as columns, the closed ones folded
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+
+**Options.** The five open stages as columns and the three closed ones (accepted, rejected, discarded) folded; all
+eight as equal columns; or the five open ones alone.
+
+**Decision.** To review, To apply, Applied, Interviewing and Offer as columns; Accepted, Rejected and Discarded as
+narrow folded columns with their count, opened with a click. A folded column still takes a card.
+
+**Consequences.** The board fits a normal screen, what is closed stays out of the way, and closing a job is still one
+drag.
+
+---
+
+## 076. Cards keep the list's order, and moving changes only the stage
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+
+**Options.** The list's order (most recent first, or the next follow-up first when chosen); or an order of the user's,
+saved with a new position field.
+
+**Decision.** The list's order, from `GET /jobs`. Moving a card calls `POST /jobs/:id/status`, as the job page does.
+
+**Consequences.** No API change: the board sits on the v0.2 API, as decision 030 expected. A card cannot be placed by
+hand within its column.
