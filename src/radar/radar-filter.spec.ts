@@ -14,9 +14,9 @@ describe('passesFilter', () => {
     expect(passesFilter({ title: 'Engineering Manager', remote: null }, filter)).toBe(true);
     expect(passesFilter({ title: 'Desarrolladora Fullstack', remote: null }, filter)).toBe(true);
     expect(passesFilter({ title: 'Product Designer', remote: null }, filter)).toBe(false);
-    expect(passesFilter({ title: 'Ingeniera de Datos', remote: null }, { ...NONE, includeKeywords: ['ingeniéra'] })).toBe(
-      true,
-    );
+    expect(
+      passesFilter({ title: 'Ingeniera de Datos', remote: null }, { ...NONE, includeKeywords: ['ingeniéra'] }),
+    ).toBe(true);
   });
 
   it('lets an excluded word win over an included one', () => {
@@ -24,7 +24,9 @@ describe('passesFilter', () => {
     expect(passesFilter({ title: 'Engineering Manager', remote: null }, filter)).toBe(false);
     expect(passesFilter({ title: 'Software Engineer Intern', remote: null }, filter)).toBe(false);
     expect(passesFilter({ title: 'Software Engineer', remote: null }, filter)).toBe(true);
-    expect(passesFilter({ title: 'Account Manager', remote: null }, { ...NONE, excludeKeywords: ['manager'] })).toBe(false);
+    expect(passesFilter({ title: 'Account Manager', remote: null }, { ...NONE, excludeKeywords: ['manager'] })).toBe(
+      false,
+    );
   });
 
   it('with Remote only, keeps only what the board says is remote', () => {

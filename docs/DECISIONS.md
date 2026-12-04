@@ -1393,3 +1393,25 @@ first. As with the tailored CV (decision 052).
 
 **Consequences.** A small fix costs nothing, and the user has the last word on every line. Earlier letters are not
 kept, like analyses and tailored CVs (decision 046).
+
+---
+
+## 071. Both repositories are formatted with Prettier, at 120 columns
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+
+**Context.** The code is written at 120 columns, but the API's Prettier configuration left the width at its default
+of 80, so `pnpm format` would have rewrapped every file, and kairo-web had no formatter at all: about 40 of its lines
+had grown past 120 columns.
+
+**Options.** Prettier in both repositories with the same width; the long lines split by hand in kairo-web, with no
+tool; or only the few long lines already noted.
+
+**Decision.** Prettier in both, `printWidth: 120`. kairo-web gets `prettier` as a development dependency (no install
+script) and a `pnpm format` script for its `.ts` and `.tsx` files; the shadcn/ui components and the generated API
+types stay out, so their updates stay clean. The API also gets `pnpm typecheck`, since `pnpm build` leaves the tests
+out and two type errors had slipped into them.
+
+**Consequences.** One formatting pass touched about 45 files in each repository, without changing what the code does
+(checked token by token). Comments and long strings are still split by hand, since Prettier leaves them as they are.

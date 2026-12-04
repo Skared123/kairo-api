@@ -15,7 +15,10 @@ export class MetricsController {
   @Get()
   @ApiOkResponse({ standardSchema: metricsSchema })
   @ApiBadRequestResponse({ description: 'weeks other than 4, 12 or 26, or a missing or unknown time zone' })
-  get(@CurrentUser('id') userId: string, @Query({ schema: metricsQuerySchema }) query: MetricsQuery): Promise<MetricsResponse> {
+  get(
+    @CurrentUser('id') userId: string,
+    @Query({ schema: metricsQuerySchema }) query: MetricsQuery,
+  ): Promise<MetricsResponse> {
     return this.metrics.metrics(userId, query);
   }
 }

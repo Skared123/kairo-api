@@ -80,7 +80,9 @@ export class RadarController {
 
   @Post('sources')
   @ApiCreatedResponse({ standardSchema: sourceSchema })
-  @ApiBadRequestResponse({ description: 'radar_url_unsupported: not a Greenhouse, Lever or Ashby careers page; radar_source_limit' })
+  @ApiBadRequestResponse({
+    description: 'radar_url_unsupported: not a Greenhouse, Lever or Ashby careers page; radar_source_limit',
+  })
   @ApiConflictResponse({ description: 'radar_source_exists: the Radar already watches this company' })
   @ApiUnprocessableEntityResponse({ description: 'radar_board_not_found: no job board with that name' })
   @ApiBadGatewayResponse({ description: 'radar_board_unreachable or radar_board_invalid: the board could not be read' })

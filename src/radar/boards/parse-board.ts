@@ -71,7 +71,9 @@ function leverPosting(job: z.infer<typeof leverJob>): BoardPosting | null {
   const lists = (job.lists ?? []).map((list) =>
     [list.text?.trim(), list.content ? htmlToText(list.content) : null].filter(Boolean).join('\n'),
   );
-  const description = [job.descriptionPlain?.trim(), ...lists, job.additionalPlain?.trim()].filter(Boolean).join('\n\n');
+  const description = [job.descriptionPlain?.trim(), ...lists, job.additionalPlain?.trim()]
+    .filter(Boolean)
+    .join('\n\n');
   return toBoardPosting({
     externalId: job.id,
     title: job.text,
@@ -136,4 +138,7 @@ const PARSERS = {
     job: ashbyJob,
     toPosting: ashbyPosting,
   },
-} satisfies Record<BoardProvider, { list: z.ZodType<unknown[]>; job: z.ZodType; toPosting: (job: never) => BoardPosting | null }>;
+} satisfies Record<
+  BoardProvider,
+  { list: z.ZodType<unknown[]>; job: z.ZodType; toPosting: (job: never) => BoardPosting | null }
+>;

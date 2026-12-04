@@ -49,7 +49,11 @@ describe('Demo seed (e2e)', () => {
   async function adminWithAJob(): Promise<{ id: string; cookie: string }> {
     const credentials = await insertUser(app, { name: 'Ada Lovelace', email: 'ada@example.com', role: 'admin' });
     const cookie = await signIn(credentials);
-    await http.post('/jobs').set('Cookie', cookie).send({ company: 'Analytical Engines', title: 'Engineer' }).expect(201);
+    await http
+      .post('/jobs')
+      .set('Cookie', cookie)
+      .send({ company: 'Analytical Engines', title: 'Engineer' })
+      .expect(201);
     const { id } = await users().findOneByOrFail({ email: credentials.email });
     return { id, cookie };
   }
@@ -60,7 +64,7 @@ describe('Demo seed (e2e)', () => {
     expect(await users().existsBy({ email: DEMO_ACCOUNT.email })).toBe(false);
   });
 
-  it("refuses when the demo address belongs to another account, and leaves it alone", async () => {
+  it('refuses when the demo address belongs to another account, and leaves it alone', async () => {
     await adminWithAJob();
     await insertUser(app, { name: 'Not a demo', email: DEMO_ACCOUNT.email, role: 'user' });
 

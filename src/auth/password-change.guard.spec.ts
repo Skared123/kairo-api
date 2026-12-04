@@ -22,6 +22,7 @@ const user = (mustChangePassword: boolean): AuthUser => ({
   name: 'Grace Hopper',
   role: 'user',
   mustChangePassword,
+  isDemo: false,
 });
 
 function contextFor(

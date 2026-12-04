@@ -102,14 +102,13 @@ describe('Tailored CV (e2e)', () => {
   const generate = (user: SignedInUser, jobId: string, language = 'en') =>
     http.post(`/jobs/${jobId}/tailored-cv`).set('Cookie', user.cookie).send({ language });
 
-  const read = (user: SignedInUser, jobId: string) =>
-    http.get(`/jobs/${jobId}/tailored-cv`).set('Cookie', user.cookie);
+  const read = (user: SignedInUser, jobId: string) => http.get(`/jobs/${jobId}/tailored-cv`).set('Cookie', user.cookie);
 
   const edit = (user: SignedInUser, jobId: string, content: unknown) =>
     http.patch(`/jobs/${jobId}/tailored-cv`).set('Cookie', user.cookie).send({ content });
 
   /** Has Ada's job tailored, as Claude would answer. */
-  async function tailored(jobId: string, output: unknown = { content: CONTENT, changes: CHANGES }) {
+  async function tailored(jobId: string, output: object = { content: CONTENT, changes: CHANGES }) {
     claude.answer(asModel(output));
     return (await generate(ada, jobId).expect(200)).body as Record<string, unknown>;
   }
@@ -201,7 +200,10 @@ describe('Tailored CV (e2e)', () => {
     await tailored(job);
 
     await saveCv(ada, `${ADA_CV}\n- Kubernetes homelab.`);
-    await http.patch(`/jobs/${job}`).set('Cookie', ada.cookie).send({ description: `${DESCRIPTION} Remote.` });
+    await http
+      .patch(`/jobs/${job}`)
+      .set('Cookie', ada.cookie)
+      .send({ description: `${DESCRIPTION} Remote.` });
     expect((await read(ada, job).expect(200)).body).toMatchObject({ cvChanged: true, descriptionChanged: true });
   });
 

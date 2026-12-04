@@ -13,7 +13,11 @@ const contactFields = {
   email: z.email().max(320).nullable().optional(),
   phone: text(50),
   /** Typed by hand and never fetched (CLAUDE.md, hard rules). */
-  linkedinUrl: z.url({ protocol: /^https?$/ }).max(2000).nullable().optional(),
+  linkedinUrl: z
+    .url({ protocol: /^https?$/ })
+    .max(2000)
+    .nullable()
+    .optional(),
   notes: text(5_000),
   /** When to write again, a calendar day: YYYY-MM-DD (decision 037). */
   nextFollowUpOn: z.iso.date().nullable().optional(),

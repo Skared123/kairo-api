@@ -1,14 +1,6 @@
 import { CurrentUser, Public, SessionService, SignInService } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
-import {
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Post,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, UnauthorizedException } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,

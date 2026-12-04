@@ -146,7 +146,10 @@ describe('AI analysis (e2e)', () => {
 
     await saveCv(ada, `${ADA_CV}\n- Side project: a Kubernetes homelab.`);
     expect((await read(ada, job).expect(200)).body).toMatchObject({ cvChanged: true, descriptionChanged: false });
-    await http.patch(`/jobs/${job}`).set('Cookie', ada.cookie).send({ description: `${DESCRIPTION} Remote.` });
+    await http
+      .patch(`/jobs/${job}`)
+      .set('Cookie', ada.cookie)
+      .send({ description: `${DESCRIPTION} Remote.` });
     expect((await read(ada, job).expect(200)).body).toMatchObject({ cvChanged: true, descriptionChanged: true });
 
     // Running it again reads the new CV and description, and replaces the analysis.

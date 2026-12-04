@@ -12,10 +12,24 @@ export const JOB_STATUSES = [
 export type JobStatus = (typeof JOB_STATUSES)[number];
 
 /** The stages with something left to do. Today leaves out the rest: accepted, rejected and discarded (decision 034). */
-export const OPEN_STATUSES = ['to_review', 'to_apply', 'applied', 'interviewing', 'offer'] as const satisfies JobStatus[];
+export const OPEN_STATUSES = [
+  'to_review',
+  'to_apply',
+  'applied',
+  'interviewing',
+  'offer',
+] as const satisfies JobStatus[];
 
 /** `radar`: found by the Radar and added from its inbox (decision 059). */
-export const JOB_SOURCES = ['linkedin', 'referral', 'company_site', 'job_board', 'recruiter', 'other', 'radar'] as const;
+export const JOB_SOURCES = [
+  'linkedin',
+  'referral',
+  'company_site',
+  'job_board',
+  'recruiter',
+  'other',
+  'radar',
+] as const;
 export type JobSource = (typeof JOB_SOURCES)[number];
 
 export const WORK_MODES = ['remote', 'hybrid', 'onsite'] as const;

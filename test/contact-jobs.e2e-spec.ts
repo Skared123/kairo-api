@@ -99,7 +99,7 @@ describe('Contacts and jobs (e2e)', () => {
     expect(all.body.map((found: ContactBody) => found.name)).toEqual(['Margaret Hamilton']);
   });
 
-  it("filters by job, each contact still showing all its jobs", async () => {
+  it('filters by job, each contact still showing all its jobs', async () => {
     const acme = await createJob(ada, 'Acme Robotics');
     const globex = await createJob(ada, 'Globex');
     const margaret = await createContact(ada, { name: 'Margaret Hamilton', jobIds: [acme] });

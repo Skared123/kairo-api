@@ -2,7 +2,11 @@ import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { accountActivitySchema, toAccountEventResponse, type AccountEventResponse } from './account-activity.schemas.js';
+import {
+  accountActivitySchema,
+  toAccountEventResponse,
+  type AccountEventResponse,
+} from './account-activity.schemas.js';
 import { AccountActivityService } from './account-activity.service.js';
 
 /**

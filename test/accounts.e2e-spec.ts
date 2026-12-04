@@ -63,7 +63,12 @@ describe('Admin accounts (e2e)', () => {
   describe('POST /admin/users', () => {
     it('creates an account whose temporary password works once, until it is changed', async () => {
       const { account, temporaryPassword } = await createAccount({ email: ' Grace@Example.com ' });
-      expect(account).toMatchObject({ email: 'grace@example.com', role: 'user', active: true, mustChangePassword: true });
+      expect(account).toMatchObject({
+        email: 'grace@example.com',
+        role: 'user',
+        active: true,
+        mustChangePassword: true,
+      });
       expect(temporaryPassword).toMatch(/^\w{4}-\w{4}-\w{4}$/);
 
       const res = await http.post('/auth/sign-in').send({ email: 'grace@example.com', password: temporaryPassword });
@@ -151,7 +156,10 @@ describe('Admin accounts (e2e)', () => {
       const grace = await insertUser(app, { role: 'admin' });
       await http.patch(`/admin/users/${adminId}`).set('Cookie', adminCookie).send({ role: 'user' }).expect(200);
       await http.get('/admin/users').set('Cookie', adminCookie).expect(403);
-      await http.get('/admin/users').set('Cookie', await signIn(grace)).expect(200);
+      await http
+        .get('/admin/users')
+        .set('Cookie', await signIn(grace))
+        .expect(200);
     });
 
     it('waits for a concurrent change and then refuses to remove the last admin', async () => {
@@ -192,7 +200,11 @@ describe('Admin accounts (e2e)', () => {
         .expect(404);
       await http.patch('/admin/users/not-a-uuid').set('Cookie', adminCookie).send({ active: false }).expect(400);
       await http.patch(`/admin/users/${adminId}`).set('Cookie', adminCookie).send({}).expect(400);
-      await http.patch(`/admin/users/${adminId}`).set('Cookie', adminCookie).send({ email: 'x@example.com' }).expect(400);
+      await http
+        .patch(`/admin/users/${adminId}`)
+        .set('Cookie', adminCookie)
+        .send({ email: 'x@example.com' })
+        .expect(400);
     });
   });
 

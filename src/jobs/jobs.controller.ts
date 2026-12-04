@@ -85,10 +85,7 @@ export class JobsController {
   @Get(':id')
   @ApiOkResponse({ standardSchema: jobSchema })
   @ApiNotFoundResponse({ description: 'Job not found' })
-  async findOne(
-    @CurrentUser('id') userId: string,
-    @Param('id', new ParseUUIDPipe()) id: string,
-  ): Promise<JobResponse> {
+  async findOne(@CurrentUser('id') userId: string, @Param('id', new ParseUUIDPipe()) id: string): Promise<JobResponse> {
     return toJobResponse(await this.jobs.findOne(userId, id), await this.criteria.get(userId));
   }
 

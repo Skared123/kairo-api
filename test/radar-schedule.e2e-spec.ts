@@ -88,7 +88,10 @@ describe('Radar schedule (e2e)', () => {
     boards.answer('lever', 'slow', [], { delayMs: 500 });
 
     // A manual check of Ada's holds her lock while the schedule looks.
-    const manual = request(app.getHttpServer()).post('/radar/check').set('Cookie', ada.cookie).then((res) => res);
+    const manual = request(app.getHttpServer())
+      .post('/radar/check')
+      .set('Cookie', ada.cookie)
+      .then((res) => res);
     await new Promise((resolve) => setTimeout(resolve, 150));
     const look = scheduler.checkDueUsers();
     expect(await scheduler.checkDueUsers()).toBe(0);

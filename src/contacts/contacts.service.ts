@@ -36,10 +36,9 @@ export class ContactsService {
     }
     if (jobId) {
       // A subquery, not the join: the contacts found still show all their jobs.
-      query.andWhere(
-        'EXISTS (SELECT 1 FROM job_contacts jc WHERE jc.contact_id = contact.id AND jc.job_id = :jobId)',
-        { jobId },
-      );
+      query.andWhere('EXISTS (SELECT 1 FROM job_contacts jc WHERE jc.contact_id = contact.id AND jc.job_id = :jobId)', {
+        jobId,
+      });
     }
     return query.getMany();
   }

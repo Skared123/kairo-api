@@ -103,9 +103,9 @@ describe('Radar check (e2e)', () => {
 
     const sources = await dataSource.getRepository(RadarSource).findBy({ userId: ada.id });
     expect(sources.every((source) => source.lastCheckedAt && source.lastError === null)).toBe(true);
-    expect((await dataSource.getRepository(RadarSettings).findOneByOrFail({ userId: ada.id })).lastRunAt).toBeInstanceOf(
-      Date,
-    );
+    expect(
+      (await dataSource.getRepository(RadarSettings).findOneByOrFail({ userId: ada.id })).lastRunAt,
+    ).toBeInstanceOf(Date);
   });
 
   it('stores each posting once, never brings back a dismissed one, and adds only what is new', async () => {
@@ -163,8 +163,16 @@ describe('Radar check (e2e)', () => {
     await watch(ada, 'lever', 'globex');
     await watch(ada, 'greenhouse', 'acmerobotics');
     await filter(ada, { remoteOnly: true });
-    boards.answer('lever', 'globex', lever(['a', 'Remote role', 'remote'], ['b', 'Hybrid role', 'hybrid'], ['c', 'Unknown']));
-    boards.answer('greenhouse', 'acmerobotics', greenhouse([1, 'Anywhere', 'Remote - Mexico'], [2, 'Office', 'Guadalajara']));
+    boards.answer(
+      'lever',
+      'globex',
+      lever(['a', 'Remote role', 'remote'], ['b', 'Hybrid role', 'hybrid'], ['c', 'Unknown']),
+    );
+    boards.answer(
+      'greenhouse',
+      'acmerobotics',
+      greenhouse([1, 'Anywhere', 'Remote - Mexico'], [2, 'Office', 'Guadalajara']),
+    );
 
     await check(ada);
     expect(await titles(ada)).toEqual(['Anywhere', 'Remote role']);
@@ -180,7 +188,10 @@ describe('Radar check (e2e)', () => {
     expect(await check(ada)).toEqual({ checked: 3, newPostings: 1, failed: 2 });
     const errors = async () =>
       Object.fromEntries(
-        (await dataSource.getRepository(RadarSource).findBy({ userId: ada.id })).map(({ id, lastError }) => [id, lastError]),
+        (await dataSource.getRepository(RadarSource).findBy({ userId: ada.id })).map(({ id, lastError }) => [
+          id,
+          lastError,
+        ]),
       );
     expect(await errors()).toMatchObject({ [missing]: 'board_not_found', [down]: 'board_unreachable' });
 
@@ -202,7 +213,10 @@ describe('Radar check (e2e)', () => {
     boards.answer('lever', 'slow', lever(['a', 'Engineer']), { delayMs: 600 });
     boards.answer('lever', 'globex', lever());
 
-    const first = http.post('/radar/check').set('Cookie', ada.cookie).then((res) => res);
+    const first = http
+      .post('/radar/check')
+      .set('Cookie', ada.cookie)
+      .then((res) => res);
     await new Promise((resolve) => setTimeout(resolve, 200));
     const second = await http.post('/radar/check').set('Cookie', ada.cookie);
     expect(second.status).toBe(409);

@@ -10,7 +10,11 @@ export const skillName = z.string().trim().min(1).max(50);
 const itemFields = {
   title: z.string().trim().min(1).max(300),
   kind: z.enum(LEARNING_KINDS),
-  url: z.url({ protocol: /^https?$/ }).max(2000).nullable().optional(),
+  url: z
+    .url({ protocol: /^https?$/ })
+    .max(2000)
+    .nullable()
+    .optional(),
   notes: text(5_000),
   /** The skills it trains, by name; new ones are created. On an update, the whole set. */
   skills: z.array(skillName).max(20).optional(),

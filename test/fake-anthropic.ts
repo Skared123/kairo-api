@@ -16,9 +16,7 @@ export interface FakeRequest {
 }
 
 /** What the next requests get. */
-type Reply =
-  | { kind: 'message'; text: string; stopReason: string; model: string }
-  | { kind: 'status'; status: number };
+type Reply = { kind: 'message'; text: string; stopReason: string; model: string } | { kind: 'status'; status: number };
 
 /**
  * A stand-in for the Claude API, for end-to-end tests only (decision 050): the app's real code talks to it through
@@ -52,7 +50,8 @@ export class FakeAnthropic {
             model: reply.model,
             content: [{ type: 'text', text: reply.text }],
             stop_reason: reply.stopReason,
-            stop_details: reply.stopReason === 'refusal' ? { type: 'refusal', category: null, explanation: null } : null,
+            stop_details:
+              reply.stopReason === 'refusal' ? { type: 'refusal', category: null, explanation: null } : null,
             stop_sequence: null,
             usage: { input_tokens: 1200, output_tokens: 800 },
           }),

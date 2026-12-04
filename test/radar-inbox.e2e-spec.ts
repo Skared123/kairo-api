@@ -95,7 +95,7 @@ describe('Radar inbox (e2e)', () => {
     await http.get('/radar/postings?status=closed').set('Cookie', ada.cookie).expect(400);
   });
 
-  it('says when one of the jobs already has the posting\'s URL', async () => {
+  it("says when one of the jobs already has the posting's URL", async () => {
     await found(ada, { externalId: 'a1', url: 'https://jobs.lever.co/globex/a1' });
     await found(ada, { externalId: 'b2', url: 'https://jobs.lever.co/globex/b2' });
     await found(ada, { externalId: 'c3', url: null });
@@ -148,7 +148,7 @@ describe('Radar inbox (e2e)', () => {
     expect(await dataSource.getRepository(Job).countBy({ userId: ada.id })).toBe(1);
   });
 
-  it('leaves the work mode empty when the board does not say remote, and warns about a possible duplicate', async () => {
+  it('leaves the work mode empty when not remote, and warns about a possible duplicate', async () => {
     await http
       .post('/jobs')
       .set('Cookie', ada.cookie)

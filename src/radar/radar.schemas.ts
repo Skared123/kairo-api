@@ -74,7 +74,9 @@ export function keywordKey(keyword: string): string {
 const keywords = z
   .array(z.string().trim().min(1).max(50))
   .max(30)
-  .transform((words) => words.filter((word, index) => words.findIndex((w) => keywordKey(w) === keywordKey(word)) === index));
+  .transform((words) =>
+    words.filter((word, index) => words.findIndex((w) => keywordKey(w) === keywordKey(word)) === index),
+  );
 
 /** The whole filter, replaced on every save (decision 060). */
 export const saveSettingsSchema = z.strictObject({
@@ -94,7 +96,12 @@ export const settingsSchema = z.object({
 export type SettingsResponse = z.infer<typeof settingsSchema>;
 
 /** The filter before the first save: every title, remote or not. */
-export const NO_SETTINGS: SettingsResponse = { includeKeywords: [], excludeKeywords: [], remoteOnly: false, lastRunAt: null };
+export const NO_SETTINGS: SettingsResponse = {
+  includeKeywords: [],
+  excludeKeywords: [],
+  remoteOnly: false,
+  lastRunAt: null,
+};
 
 export function toSettingsResponse(settings: RadarSettings | null): SettingsResponse {
   if (!settings) {

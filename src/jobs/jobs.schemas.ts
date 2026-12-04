@@ -21,7 +21,11 @@ const salaryAmount = z.int().min(0).max(100_000_000).nullable().optional();
 const jobFields = {
   company: z.string().trim().min(1).max(200),
   title: z.string().trim().min(1).max(200),
-  url: z.url({ protocol: /^https?$/ }).max(2000).nullable().optional(),
+  url: z
+    .url({ protocol: /^https?$/ })
+    .max(2000)
+    .nullable()
+    .optional(),
   source: z.enum(JOB_SOURCES).nullable().optional(),
   workMode: z.enum(WORK_MODES).nullable().optional(),
   location: text(200),

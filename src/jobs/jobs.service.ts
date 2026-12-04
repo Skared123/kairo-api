@@ -75,18 +75,20 @@ export class JobsService {
     const sameUrl = 'job.url = :url';
     const company = 'GREATEST(word_similarity(:company, job.company), word_similarity(job.company, :company))';
     const title = 'similarity(:title, job.title)';
-    return this.jobs
-      .createQueryBuilder('job')
-      .where('job.userId = :userId', { userId })
-      .andWhere('job.id <> :id', { id: job.id })
-      // A null URL never matches: in SQL, `NULL = NULL` is not true.
-      .andWhere(`(${sameUrl} OR (${company} >= :threshold AND ${title} >= :threshold))`)
-      .orderBy(sameUrl, 'DESC', 'NULLS LAST')
-      .addOrderBy(`${company} + ${title}`, 'DESC')
-      .addOrderBy('job.updatedAt', 'DESC')
-      .setParameters({ url: job.url, company: job.company, title: job.title, threshold: SIMILAR_ENOUGH })
-      .limit(MAX_DUPLICATES)
-      .getMany();
+    return (
+      this.jobs
+        .createQueryBuilder('job')
+        .where('job.userId = :userId', { userId })
+        .andWhere('job.id <> :id', { id: job.id })
+        // A null URL never matches: in SQL, `NULL = NULL` is not true.
+        .andWhere(`(${sameUrl} OR (${company} >= :threshold AND ${title} >= :threshold))`)
+        .orderBy(sameUrl, 'DESC', 'NULLS LAST')
+        .addOrderBy(`${company} + ${title}`, 'DESC')
+        .addOrderBy('job.updatedAt', 'DESC')
+        .setParameters({ url: job.url, company: job.company, title: job.title, threshold: SIMILAR_ENOUGH })
+        .limit(MAX_DUPLICATES)
+        .getMany()
+    );
   }
 
   /** The job's moves, oldest first. Checks ownership first, like every other method. */

@@ -29,8 +29,8 @@ export const envSchema = z.object({
    */
   ANTHROPIC_BASE_URL: z.url({ protocol: /^https?$/ }).optional(),
   /**
-   * Where the Radar reads each provider's public job boards. Unset in normal use (the public APIs); the end-to-end tests
-   * point them at their fake boards (decision 062).
+   * Where the Radar reads each provider's public job boards. Unset in normal use (the public APIs); the end-to-end
+   * tests point them at their fake boards (decision 062).
    */
   RADAR_GREENHOUSE_URL: z.url({ protocol: /^https?$/ }).optional(),
   RADAR_LEVER_URL: z.url({ protocol: /^https?$/ }).optional(),

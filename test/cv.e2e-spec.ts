@@ -33,7 +33,10 @@ describe('CV (e2e)', () => {
   });
 
   const getCv = async (user: SignedInUser) =>
-    (await http.get('/cv').set('Cookie', user.cookie).expect(200)).body as { content: string; updatedAt: string | null };
+    (await http.get('/cv').set('Cookie', user.cookie).expect(200)).body as {
+      content: string;
+      updatedAt: string | null;
+    };
 
   const saveCv = (user: SignedInUser, body: Record<string, unknown>) =>
     http.put('/cv').set('Cookie', user.cookie).send(body);

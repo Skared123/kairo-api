@@ -38,8 +38,14 @@ export class RadarScheduler implements OnApplicationBootstrap {
     if (!this.config.get('RADAR_AUTO_CHECK', { infer: true })) {
       return;
     }
-    this.registry.addTimeout('radar-first-look', setTimeout(() => void this.checkDueUsers(), FIRST_LOOK_MS));
-    this.registry.addInterval('radar-hourly-look', setInterval(() => void this.checkDueUsers(), LOOK_EVERY_MS));
+    this.registry.addTimeout(
+      'radar-first-look',
+      setTimeout(() => void this.checkDueUsers(), FIRST_LOOK_MS),
+    );
+    this.registry.addInterval(
+      'radar-hourly-look',
+      setInterval(() => void this.checkDueUsers(), LOOK_EVERY_MS),
+    );
   }
 
   /**

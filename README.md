@@ -149,6 +149,8 @@ API and the web app, run the tests and regenerate the web app's API types. **Kai
 | `pnpm start:dev` | Runs the API and restarts it on changes |
 | `pnpm build` | Compiles to `dist/` |
 | `pnpm lint` | oxlint, with type-aware rules |
+| `pnpm typecheck` | Type-checks the code and the tests; `pnpm build` compiles the code alone |
+| `pnpm format` | Formats the code and the tests with Prettier, at 120 columns |
 | `pnpm test` | Unit tests |
 | `pnpm test:e2e` | End-to-end tests against the `kairo_test` database (see below) |
 | `pnpm db:up` / `pnpm db:down` | Starts or stops the PostgreSQL container |

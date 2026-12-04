@@ -9,7 +9,9 @@ export class CreateRadarPostings1796318231761 implements MigrationInterface {
     await queryRunner.query(
       `CREATE TABLE "radar_postings" ("id" uuid NOT NULL DEFAULT gen_random_uuid(), "user_id" uuid NOT NULL, "source_id" uuid NOT NULL, "external_id" text NOT NULL, "title" text NOT NULL, "url" text, "location" text, "remote" boolean, "team" text, "description" text, "published_at" TIMESTAMP WITH TIME ZONE, "status" "public"."radar_posting_status" NOT NULL DEFAULT 'new', "job_id" uuid, "first_seen_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "closed_at" TIMESTAMP WITH TIME ZONE, CONSTRAINT "radar_postings_pkey" PRIMARY KEY ("id"))`,
     );
-    await queryRunner.query(`CREATE INDEX "radar_postings_user_id_status_idx" ON "radar_postings" ("user_id", "status")`);
+    await queryRunner.query(
+      `CREATE INDEX "radar_postings_user_id_status_idx" ON "radar_postings" ("user_id", "status")`,
+    );
     await queryRunner.query(
       `CREATE UNIQUE INDEX "radar_postings_source_id_external_id_key" ON "radar_postings" ("source_id", "external_id")`,
     );

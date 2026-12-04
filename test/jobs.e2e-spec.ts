@@ -80,7 +80,10 @@ describe('Jobs (e2e)', () => {
 
     it('needs a currency and a period with a salary, and an ordered range', async () => {
       const send = (fields: Record<string, unknown>) =>
-        http.post('/jobs').set('Cookie', ada.cookie).send({ company: 'Acme', title: 'Engineer', ...fields });
+        http
+          .post('/jobs')
+          .set('Cookie', ada.cookie)
+          .send({ company: 'Acme', title: 'Engineer', ...fields });
       await send({ salaryMin: 1000 }).expect(400);
       await send({ salaryMin: 1000, salaryCurrency: 'MXN' }).expect(400);
       await send({ salaryMin: 9000, salaryMax: 5000, salaryCurrency: 'MXN', salaryPeriod: 'month' }).expect(400);
@@ -153,7 +156,7 @@ describe('Jobs (e2e)', () => {
     });
   });
 
-  describe("isolation (CLAUDE.md, hard rules)", () => {
+  describe('isolation (CLAUDE.md, hard rules)', () => {
     it("never lets one user list, read, change or delete another user's job", async () => {
       const job = await createJob(ada);
 
@@ -172,7 +175,7 @@ describe('Jobs (e2e)', () => {
       expect(mine.body.title).toBe(posting.title);
     });
 
-    it('keeps the admin out of other users\' jobs too', async () => {
+    it("keeps the admin out of other users' jobs too", async () => {
       const job = await createJob(ada);
       await dataSource.getRepository(User).update({ id: grace.id }, { role: 'admin' });
 

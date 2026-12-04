@@ -33,7 +33,12 @@ const lever = [
     createdAt: 1_796_000_000_000,
     salaryRange: { min: 1, max: 2, currency: 'USD', interval: 'per-year-salary' },
   },
-  { id: 'd4e5', text: 'Designer', categories: { location: 'Monterrey', department: 'Design' }, workplaceType: 'hybrid' },
+  {
+    id: 'd4e5',
+    text: 'Designer',
+    categories: { location: 'Monterrey', department: 'Design' },
+    workplaceType: 'hybrid',
+  },
   { id: 'f6', text: 'Data Engineer', workplaceType: 'unspecified', hostedUrl: 'http://jobs.lever.co/globex/f6' },
 ];
 

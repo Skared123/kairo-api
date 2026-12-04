@@ -97,7 +97,10 @@ describe('Radar settings (e2e)', () => {
 
     it('needs a session', async () => {
       await http.get('/radar/settings').expect(401);
-      await http.put('/radar/settings').send({ includeKeywords: [], excludeKeywords: [], remoteOnly: false }).expect(401);
+      await http
+        .put('/radar/settings')
+        .send({ includeKeywords: [], excludeKeywords: [], remoteOnly: false })
+        .expect(401);
     });
   });
 });

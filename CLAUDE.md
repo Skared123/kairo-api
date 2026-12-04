@@ -55,7 +55,8 @@ Local layout: a plain parent folder (not a git repo) groups both clones.
 - pnpm blocks dependency install scripts. If one needs `pnpm approve-builds`, explain which package it is and
   what the script does before approving it.
 - NestJS 12 is ESM only: relative imports end in `.js`, there is no `__dirname` (use `import.meta.dirname`), and
-  tests run on Vitest (`vi.fn()`, not `jest.fn()`). Lint is oxlint. The docs index is
+  tests run on Vitest (`vi.fn()`, not `jest.fn()`). Lint is oxlint, formatting is Prettier at 120 columns
+  (`pnpm format`), and `pnpm typecheck` checks the tests' types too (decision 071). The docs index is
   https://docs.nestjs.com/llms.txt, with a markdown page per chapter.
 - Prefer first-party `@nestjs/*` packages when one exists for the job, and check its docs page first.
 

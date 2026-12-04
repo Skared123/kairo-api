@@ -53,10 +53,7 @@ export class RadarPostingsService {
     if (posting.status === 'added') {
       throw postingAdded();
     }
-    const { affected } = await this.postings.update(
-      { id, userId, status: Not('added') },
-      { status: 'added' },
-    );
+    const { affected } = await this.postings.update({ id, userId, status: Not('added') }, { status: 'added' });
     if (!affected) {
       throw postingAdded();
     }

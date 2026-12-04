@@ -50,7 +50,10 @@ describe('Authentication (e2e)', () => {
       await http.get('/auth/me').set('Cookie', cookie).expect(200, res.body);
 
       await http.get('/auth/setup').expect(200, { needsSetup: false });
-      await http.post('/auth/setup').send({ ...admin, email: 'other@example.com' }).expect(409);
+      await http
+        .post('/auth/setup')
+        .send({ ...admin, email: 'other@example.com' })
+        .expect(409);
     });
 
     it('waits for a concurrent setup and then refuses', async () => {

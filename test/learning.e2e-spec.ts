@@ -308,7 +308,7 @@ describe('Learning (e2e)', () => {
       expect(await skillsOf(ada.id)).toEqual([{ name: 'NestJS' }]);
     });
 
-    it("never shares a skill between users, even with the same name", async () => {
+    it('never shares a skill between users, even with the same name', async () => {
       const adas = await createItem(ada, { title: 'NestJS Fundamentals', skills: ['TypeScript'] });
       const graces = await createItem(grace, { title: 'Effective TypeScript', kind: 'book', skills: ['typescript'] });
 

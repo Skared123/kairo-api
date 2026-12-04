@@ -75,7 +75,9 @@ export class MetricsService {
   }
 }
 
-/** Monday 00:00 of the period's first week, as a local timestamp in the time zone ($1), `$2` weeks back with this one. */
+/**
+ * Monday 00:00 of the period's first week, as a local timestamp in the time zone ($1), `$2` weeks back with this one.
+ */
 const PERIOD_START = `(date_trunc('week', now() AT TIME ZONE $1) - make_interval(weeks => $2::int - 1))`;
 
 /**

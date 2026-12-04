@@ -15,7 +15,8 @@ describe('decodeEntities', () => {
 describe('htmlToText', () => {
   it('keeps paragraphs, headings and list items as lines', () => {
     const html =
-      '<h2>About us</h2><p>We build <strong>robots</strong>.</p><p>Requirements:</p><ul><li>TypeScript</li><li>NestJS</li></ul>';
+      '<h2>About us</h2><p>We build <strong>robots</strong>.</p>' +
+      '<p>Requirements:</p><ul><li>TypeScript</li><li>NestJS</li></ul>';
     expect(htmlToText(html)).toBe('About us\n\nWe build robots.\n\nRequirements:\n\n- TypeScript\n- NestJS');
   });
 
@@ -24,9 +25,9 @@ describe('htmlToText', () => {
   });
 
   it('drops scripts and styles with their content, and every other tag', () => {
-    expect(htmlToText('<style>p{}</style><script>alert(1)</script><span class="x">Hello</span> <a href="#">there</a>')).toBe(
-      'Hello there',
-    );
+    expect(
+      htmlToText('<style>p{}</style><script>alert(1)</script><span class="x">Hello</span> <a href="#">there</a>'),
+    ).toBe('Hello there');
   });
 
   it('reads HTML sent with its tags as entities, as Greenhouse does, in two passes', () => {

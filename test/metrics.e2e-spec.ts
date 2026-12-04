@@ -26,7 +26,10 @@ interface Metrics {
     medianDaysToRespond: number | null;
   };
   bySource: { source: string | null; applications: number; responses: number; interviews: number; offers: number }[];
-  byContact: Record<'withContact' | 'withoutContact', { applications: number; responses: number; responseRate: number | null }>;
+  byContact: Record<
+    'withContact' | 'withoutContact',
+    { applications: number; responses: number; responseRate: number | null }
+  >;
 }
 
 /** Decision 063 to 065, on histories with known dates. Fictional jobs only. */
@@ -76,7 +79,12 @@ describe('Metrics (e2e)', () => {
 
   it('answers an empty period with zeros, and no rates', async () => {
     const result = await metrics(ada);
-    expect(result.period).toEqual({ weeks: 12, timeZone: MEXICO_CITY, from: expect.any(String), to: expect.any(String) });
+    expect(result.period).toEqual({
+      weeks: 12,
+      timeZone: MEXICO_CITY,
+      from: expect.any(String),
+      to: expect.any(String),
+    });
     expect(result.weekly).toHaveLength(12);
     expect(result.weekly.every(({ applications }) => applications === 0)).toBe(true);
     expect(result.totals).toEqual({
@@ -96,17 +104,34 @@ describe('Metrics (e2e)', () => {
 
   it('counts applications, responses, interviews and offers from the history', async () => {
     // Applied, then an interview four days later.
-    await job(ada, [['to_review', daysAgo(10)], ['applied', daysAgo(9)], ['interviewing', daysAgo(5)]]);
+    await job(ada, [
+      ['to_review', daysAgo(10)],
+      ['applied', daysAgo(9)],
+      ['interviewing', daysAgo(5)],
+    ]);
     // Saved straight as interviewing: an application and a response on the same day.
     await job(ada, [['interviewing', daysAgo(8)]]);
     // Rejected without ever applying: not an application.
-    await job(ada, [['to_review', daysAgo(10)], ['rejected', daysAgo(9)]]);
+    await job(ada, [
+      ['to_review', daysAgo(10)],
+      ['rejected', daysAgo(9)],
+    ]);
     // A "no" four days after applying is a response, without an interview.
-    await job(ada, [['applied', daysAgo(7)], ['rejected', daysAgo(3)]]);
+    await job(ada, [
+      ['applied', daysAgo(7)],
+      ['rejected', daysAgo(3)],
+    ]);
     // Applied, then dropped by the user: an application without a response.
-    await job(ada, [['applied', daysAgo(6)], ['discarded', daysAgo(2)]]);
+    await job(ada, [
+      ['applied', daysAgo(6)],
+      ['discarded', daysAgo(2)],
+    ]);
     // An interview two days after applying, and then an offer.
-    await job(ada, [['applied', daysAgo(6)], ['interviewing', daysAgo(4)], ['offer', daysAgo(1)]]);
+    await job(ada, [
+      ['applied', daysAgo(6)],
+      ['interviewing', daysAgo(4)],
+      ['offer', daysAgo(1)],
+    ]);
 
     expect((await metrics(ada)).totals).toEqual({
       applications: 5,
@@ -121,13 +146,22 @@ describe('Metrics (e2e)', () => {
 
   it('counts only what happened from the application on as its response', async () => {
     // Rejected first (by mistake, or an earlier round), applied later: no answer to this application yet.
-    await job(ada, [['rejected', daysAgo(20)], ['applied', daysAgo(5)]]);
+    await job(ada, [
+      ['rejected', daysAgo(20)],
+      ['applied', daysAgo(5)],
+    ]);
     expect((await metrics(ada)).totals).toMatchObject({ applications: 1, responses: 0, medianDaysToRespond: null });
   });
 
   it('counts a response that came after the period started, but not an application made before it', async () => {
-    await job(ada, [['applied', daysAgo(30)], ['interviewing', daysAgo(1)]]);
-    await job(ada, [['applied', daysAgo(100)], ['interviewing', daysAgo(1)]]);
+    await job(ada, [
+      ['applied', daysAgo(30)],
+      ['interviewing', daysAgo(1)],
+    ]);
+    await job(ada, [
+      ['applied', daysAgo(100)],
+      ['interviewing', daysAgo(1)],
+    ]);
     expect((await metrics(ada)).totals).toMatchObject({ applications: 1, responses: 1, medianDaysToRespond: 29 });
   });
 
@@ -173,22 +207,41 @@ describe('Metrics (e2e)', () => {
     // Monday in UTC.
     const mexicoNow = new Date(Date.now() - 6 * 60 * 60 * 1000);
     const sinceMonday = (mexicoNow.getUTCDay() + 6) % 7;
-    const mondayInMexico = Date.UTC(mexicoNow.getUTCFullYear(), mexicoNow.getUTCMonth(), mexicoNow.getUTCDate() - sinceMonday);
+    const mondayInMexico = Date.UTC(
+      mexicoNow.getUTCFullYear(),
+      mexicoNow.getUTCMonth(),
+      mexicoNow.getUTCDate() - sinceMonday,
+    );
     const sundayNight = new Date(mondayInMexico + 6 * 60 * 60 * 1000 - 30 * 60 * 1000);
     await job(ada, [['applied', sundayNight]]);
 
     const isoDate = (time: number) => new Date(time).toISOString().slice(0, 10);
     const weekIn = async (timeZone: string) =>
-      (await metrics(ada, `weeks=4&timeZone=${timeZone}`)).weekly.find(({ applications }) => applications === 1)?.weekStart;
+      (await metrics(ada, `weeks=4&timeZone=${timeZone}`)).weekly.find(({ applications }) => applications === 1)
+        ?.weekStart;
 
     expect(await weekIn(MEXICO_CITY)).toBe(isoDate(mondayInMexico - 7 * DAY));
     expect(await weekIn('UTC')).toBe(isoDate(mondayInMexico));
   });
 
   it('compares sources, most applications first, the Radar and no source included', async () => {
-    await job(ada, [['applied', daysAgo(5)], ['interviewing', daysAgo(2)]], { source: 'radar' });
+    await job(
+      ada,
+      [
+        ['applied', daysAgo(5)],
+        ['interviewing', daysAgo(2)],
+      ],
+      { source: 'radar' },
+    );
     await job(ada, [['applied', daysAgo(5)]], { source: 'radar' });
-    await job(ada, [['applied', daysAgo(5)], ['offer', daysAgo(1)]], { source: 'referral' });
+    await job(
+      ada,
+      [
+        ['applied', daysAgo(5)],
+        ['offer', daysAgo(1)],
+      ],
+      { source: 'referral' },
+    );
     await job(ada, [['applied', daysAgo(5)]]);
 
     expect((await metrics(ada)).bySource).toEqual([
@@ -199,9 +252,15 @@ describe('Metrics (e2e)', () => {
   });
 
   it('compares applications with and without a contact', async () => {
-    const withContact = await job(ada, [['applied', daysAgo(5)], ['interviewing', daysAgo(2)]]);
+    const withContact = await job(ada, [
+      ['applied', daysAgo(5)],
+      ['interviewing', daysAgo(2)],
+    ]);
     await job(ada, [['applied', daysAgo(5)]]);
-    await job(ada, [['applied', daysAgo(5)], ['rejected', daysAgo(2)]]);
+    await job(ada, [
+      ['applied', daysAgo(5)],
+      ['rejected', daysAgo(2)],
+    ]);
     await job(ada, [['applied', daysAgo(5)]]);
     await http
       .post('/contacts')
@@ -227,7 +286,14 @@ describe('Metrics (e2e)', () => {
 
   describe('isolation (CLAUDE.md, hard rules)', () => {
     it("never counts another user's jobs", async () => {
-      await job(grace, [['applied', daysAgo(3)], ['interviewing', daysAgo(1)]], { source: 'referral' });
+      await job(
+        grace,
+        [
+          ['applied', daysAgo(3)],
+          ['interviewing', daysAgo(1)],
+        ],
+        { source: 'referral' },
+      );
       expect((await metrics(ada)).totals.applications).toBe(0);
       expect((await metrics(grace)).totals.applications).toBe(1);
     });

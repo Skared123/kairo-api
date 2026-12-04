@@ -97,7 +97,12 @@ export function buildDemoData(today: Date): DemoData {
     jobs: [
       {
         key: 'acme',
-        stages: [['to_review', 24], ['to_apply', 22], ['applied', 19], ['interviewing', 6]],
+        stages: [
+          ['to_review', 24],
+          ['to_apply', 22],
+          ['applied', 19],
+          ['interviewing', 6],
+        ],
         fields: {
           company: 'Acme Robotics',
           title: 'Senior Fullstack Engineer',
@@ -134,7 +139,11 @@ Nice to have
       },
       {
         key: 'globex',
-        stages: [['to_review', 9], ['to_apply', 7], ['applied', 5]],
+        stages: [
+          ['to_review', 9],
+          ['to_apply', 7],
+          ['applied', 5],
+        ],
         fields: {
           company: 'Globex',
           title: 'Backend Engineer, Payments',
@@ -163,7 +172,10 @@ Requirements
       },
       {
         key: 'initech',
-        stages: [['to_review', 8], ['to_apply', 4]],
+        stages: [
+          ['to_review', 8],
+          ['to_apply', 4],
+        ],
         fields: {
           company: 'Initech',
           title: 'Frontend Engineer (React)',
@@ -210,7 +222,13 @@ Requirements
       },
       {
         key: 'contoso',
-        stages: [['to_review', 52], ['to_apply', 50], ['applied', 47], ['interviewing', 33], ['offer', 3]],
+        stages: [
+          ['to_review', 52],
+          ['to_apply', 50],
+          ['applied', 47],
+          ['interviewing', 33],
+          ['offer', 3],
+        ],
         fields: {
           company: 'Contoso Health',
           title: 'Fullstack Developer',
@@ -236,7 +254,12 @@ Requirements
       },
       {
         key: 'pied-piper',
-        stages: [['to_review', 40], ['to_apply', 38], ['applied', 36], ['rejected', 29]],
+        stages: [
+          ['to_review', 40],
+          ['to_apply', 38],
+          ['applied', 36],
+          ['rejected', 29],
+        ],
         fields: {
           company: 'Pied Piper',
           title: 'Senior Node.js Engineer',
@@ -251,7 +274,10 @@ Requirements
       },
       {
         key: 'vandelay',
-        stages: [['to_review', 30], ['discarded', 29]],
+        stages: [
+          ['to_review', 30],
+          ['discarded', 29],
+        ],
         fields: {
           company: 'Vandelay Industries',
           title: 'PHP Developer',
@@ -285,7 +311,11 @@ Requirements
       // Older applications, so the history spans the weeks Metrics shows.
       {
         key: 'fabrikam',
-        stages: [['to_review', 79], ['applied', 77], ['rejected', 63]],
+        stages: [
+          ['to_review', 79],
+          ['applied', 77],
+          ['rejected', 63],
+        ],
         fields: {
           company: 'Fabrikam',
           title: 'Fullstack Developer',
@@ -299,7 +329,10 @@ Requirements
       },
       {
         key: 'tailspin',
-        stages: [['to_review', 72], ['applied', 70]],
+        stages: [
+          ['to_review', 72],
+          ['applied', 70],
+        ],
         fields: {
           company: 'Tailspin Toys',
           title: 'Frontend Engineer',
@@ -313,7 +346,12 @@ Requirements
       },
       {
         key: 'adventure-works',
-        stages: [['to_review', 63], ['applied', 61], ['interviewing', 50], ['rejected', 42]],
+        stages: [
+          ['to_review', 63],
+          ['applied', 61],
+          ['interviewing', 50],
+          ['rejected', 42],
+        ],
         fields: {
           company: 'Adventure Works',
           title: 'Senior Backend Engineer',
@@ -327,7 +365,10 @@ Requirements
       },
       {
         key: 'wide-world',
-        stages: [['to_review', 57], ['applied', 56]],
+        stages: [
+          ['to_review', 57],
+          ['applied', 56],
+        ],
         fields: {
           company: 'Wide World Importers',
           title: 'Software Engineer',
@@ -341,7 +382,11 @@ Requirements
       },
       {
         key: 'litware',
-        stages: [['to_review', 27], ['applied', 26], ['rejected', 15]],
+        stages: [
+          ['to_review', 27],
+          ['applied', 26],
+          ['rejected', 15],
+        ],
         fields: {
           company: 'Litware',
           title: 'Node.js Engineer',
@@ -405,7 +450,9 @@ Requirements
           nextFollowUpNote: 'Send her the CV for the referral',
         },
         jobs: ['initech'],
-        interactions: [{ occurredOn: day(-5), channel: 'other', note: 'Coffee: she told me about the reporting team.' }],
+        interactions: [
+          { occurredOn: day(-5), channel: 'other', note: 'Coffee: she told me about the reporting team.' },
+        ],
       },
       {
         fields: {
