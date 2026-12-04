@@ -1415,3 +1415,25 @@ out and two type errors had slipped into them.
 
 **Consequences.** One formatting pass touched about 45 files in each repository, without changing what the code does
 (checked token by token). Comments and long strings are still split by hand, since Prettier leaves them as they are.
+
+---
+
+## 072. Lever's EU region is a Radar provider of its own
+
+- **Date:** 2026-12-03
+- **Status:** Accepted
+
+**Context.** Lever hosts some companies in its EU region: their careers pages are on `jobs.eu.lever.co` and their
+postings on `api.eu.lever.co`, with the same API and answer as the US region (Lever's postings-api README). The Radar
+read the US region only (decision 058).
+
+**Options.** A provider of its own, `lever_eu`, next to `lever`; a `region` column on every company; or no record at
+all, asking the US host first and the EU host when it answers 404.
+
+**Decision.** A provider of its own. Pasting a `jobs.eu.lever.co` page picks it; it is read from `api.eu.lever.co`
+with Lever's parser, and the web app names it "Lever EU". The end-to-end tests point it at their fake boards with
+`RADAR_LEVER_EU_URL`, like the other providers (decision 062).
+
+**Consequences.** One enum value and no new column: the provider still says where to read and where the careers page
+is. A board of the same name in each region is two companies. Undoing the migration removes the EU companies, since
+PostgreSQL cannot drop an enum value from a type in use.

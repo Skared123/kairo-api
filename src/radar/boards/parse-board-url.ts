@@ -6,11 +6,12 @@ export interface BoardRef {
   board: string;
 }
 
-/** The careers page hosts of each provider (docs/design/v0.8-radar.md). Lever's EU hosts need another API: not yet. */
+/** The careers page hosts of each provider (docs/design/v0.8-radar.md); Lever's EU region is a provider of its own. */
 const HOSTS: Record<string, BoardProvider> = {
   'boards.greenhouse.io': 'greenhouse',
   'job-boards.greenhouse.io': 'greenhouse',
   'jobs.lever.co': 'lever',
+  'jobs.eu.lever.co': 'lever_eu',
   'jobs.ashbyhq.com': 'ashby',
 };
 
@@ -19,8 +20,8 @@ const BOARD_NAME = /^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,99}$/u;
 
 /**
  * The provider and board of a careers page URL (decision 058): `boards.greenhouse.io/<board>`,
- * `job-boards.greenhouse.io/<board>` (and Greenhouse's embed form, `?for=<board>`), `jobs.lever.co/<board>` and
- * `jobs.ashbyhq.com/<board>`, with or without `https://`, and with anything after the board (a posting's page works
+ * `job-boards.greenhouse.io/<board>` (and Greenhouse's embed form, `?for=<board>`), `jobs.lever.co/<board>`,
+ * `jobs.eu.lever.co/<board>` and `jobs.ashbyhq.com/<board>`, with or without `https://`, and with anything after the board (a posting's page works
  * too). Null for any other site, LinkedIn included (CLAUDE.md, hard rules).
  */
 export function parseBoardUrl(input: string): BoardRef | null {

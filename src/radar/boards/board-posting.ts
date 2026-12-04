@@ -1,5 +1,5 @@
-/** The job boards the Radar reads (decision 058). */
-export const BOARD_PROVIDERS = ['greenhouse', 'lever', 'ashby'] as const;
+/** The job boards the Radar reads (decision 058); `lever_eu` is Lever's EU region, with its own hosts (decision 072). */
+export const BOARD_PROVIDERS = ['greenhouse', 'lever', 'lever_eu', 'ashby'] as const;
 export type BoardProvider = (typeof BOARD_PROVIDERS)[number];
 
 /** A published posting, as every provider's answer is turned into (docs/design/v0.8-radar.md). */

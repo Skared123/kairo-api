@@ -57,6 +57,22 @@ describe('Radar sources (e2e)', () => {
     expect(await list(ada)).toEqual([res.body]);
   });
 
+  it("reads a Lever board in the EU region from Lever's EU host, apart from a US board of the same name", async () => {
+    boards.answer('lever_eu', 'globex', []);
+    const eu = await add(ada, { url: 'https://jobs.eu.lever.co/globex/a1b2c3' }).expect(201);
+    expect(eu.body).toMatchObject({
+      provider: 'lever_eu',
+      board: 'globex',
+      careersUrl: 'https://jobs.eu.lever.co/globex',
+    });
+    expect(boards.requests).toEqual(['/lever-eu/v0/postings/globex?mode=json']);
+
+    // The same name on Lever's US host is another board, and another company.
+    boards.answer('lever', 'globex', []);
+    await add(ada, { url: 'https://jobs.lever.co/globex' }).expect(201);
+    expect((await list(ada)).map(({ provider }) => provider).sort()).toEqual(['lever', 'lever_eu']);
+  });
+
   it('takes the name the user gives, and lists companies by name, ignoring case', async () => {
     boards.answer('lever', 'globex', []);
     boards.answer('ashby', 'Initech', { apiVersion: '1', jobs: [] });

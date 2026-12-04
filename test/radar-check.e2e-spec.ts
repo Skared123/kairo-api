@@ -108,6 +108,19 @@ describe('Radar check (e2e)', () => {
     ).toBeInstanceOf(Date);
   });
 
+  it("checks a Lever board in the EU region on Lever's EU host", async () => {
+    await watch(ada, 'lever_eu', 'globex', 'Globex EU');
+    boards.answer('lever_eu', 'globex', lever(['a', 'Platform Engineer', 'remote']));
+    // A US board of the same name answering would be read by mistake: it must not be asked.
+    boards.answer('lever', 'globex', lever(['z', 'Wrong region']));
+
+    expect(await check(ada)).toEqual({ checked: 1, newPostings: 1, failed: 0 });
+    expect((await inbox(ada)).map(({ title, source, remote }) => [title, source.company, remote])).toEqual([
+      ['Platform Engineer', 'Globex EU', true],
+    ]);
+    expect(boards.requests).toEqual(['/lever-eu/v0/postings/globex?mode=json']);
+  });
+
   it('stores each posting once, never brings back a dismissed one, and adds only what is new', async () => {
     await watch(ada, 'lever', 'globex');
     boards.answer('lever', 'globex', lever(['a', 'Backend Engineer'], ['b', 'Data Engineer']));

@@ -42,6 +42,8 @@ export function careersUrl(provider: BoardProvider, board: string): string {
       return `https://job-boards.greenhouse.io/${name}`;
     case 'lever':
       return `https://jobs.lever.co/${name}`;
+    case 'lever_eu':
+      return `https://jobs.eu.lever.co/${name}`;
     case 'ashby':
       return `https://jobs.ashbyhq.com/${name}`;
   }

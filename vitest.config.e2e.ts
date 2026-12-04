@@ -20,6 +20,7 @@ export default defineConfig({
       // The fake job boards of test/fake-job-boards.ts: no test reads a real board (decision 062).
       RADAR_GREENHOUSE_URL: 'http://127.0.0.1:4198/greenhouse',
       RADAR_LEVER_URL: 'http://127.0.0.1:4198/lever',
+      RADAR_LEVER_EU_URL: 'http://127.0.0.1:4198/lever-eu',
       RADAR_ASHBY_URL: 'http://127.0.0.1:4198/ashby',
       // The daily check stays off: tests call RadarScheduler.checkDueUsers() themselves.
       RADAR_AUTO_CHECK: 'false',

@@ -133,6 +133,8 @@ const PARSERS = {
     toPosting: greenhousePosting,
   },
   lever: { list: z.array(z.unknown()), job: leverJob, toPosting: leverPosting },
+  // The same API and answer as Lever's, from the EU host (Lever's postings-api README).
+  lever_eu: { list: z.array(z.unknown()), job: leverJob, toPosting: leverPosting },
   ashby: {
     list: z.object({ jobs: z.array(z.unknown()) }).transform(({ jobs }) => jobs),
     job: ashbyJob,

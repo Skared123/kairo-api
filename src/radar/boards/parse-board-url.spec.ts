@@ -10,6 +10,7 @@ describe('parseBoardUrl', () => {
     ['  https://jobs.ashbyhq.com/Initech  ', 'ashby', 'Initech'],
     ['https://jobs.ashbyhq.com/Initech%20Labs/uuid-1', 'ashby', 'Initech Labs'],
     ['http://WWW.jobs.lever.co/globex', 'lever', 'globex'],
+    ['https://jobs.eu.lever.co/globex/a1b2c3', 'lever_eu', 'globex'],
   ])('reads %s', (input, provider, board) => {
     expect(parseBoardUrl(input)).toEqual({ provider, board });
   });
@@ -17,7 +18,7 @@ describe('parseBoardUrl', () => {
   it.each([
     'https://www.linkedin.com/jobs/view/123',
     'https://acme.example/careers',
-    'https://jobs.eu.lever.co/globex',
+    'https://jobs.eu.lever.co/',
     'https://boards.greenhouse.io/',
     'https://boards.greenhouse.io/embed/job_board',
     'https://jobs.lever.co/..',

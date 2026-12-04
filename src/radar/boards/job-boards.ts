@@ -24,13 +24,14 @@ export const MAX_BOARD_BYTES = 20_000_000;
 const DEFAULT_BASE_URLS: Record<BoardProvider, string> = {
   greenhouse: 'https://boards-api.greenhouse.io',
   lever: 'https://api.lever.co',
+  lever_eu: 'https://api.eu.lever.co',
   ashby: 'https://api.ashbyhq.com',
 };
 
 /**
  * Reads a company's published postings from its public job board (decision 058). No key is needed, nothing about the
  * user is sent, and every answer is parsed as untrusted input. All three providers answer 404 for a board that does
- * not exist (checked by hand, as their docs do not say).
+ * not exist (checked by hand, as their docs do not say). Lever's EU region serves the same API from its own host.
  */
 @Injectable()
 export class JobBoards {
@@ -40,6 +41,7 @@ export class JobBoards {
     this.baseUrls = {
       greenhouse: config.get('RADAR_GREENHOUSE_URL', { infer: true }) ?? DEFAULT_BASE_URLS.greenhouse,
       lever: config.get('RADAR_LEVER_URL', { infer: true }) ?? DEFAULT_BASE_URLS.lever,
+      lever_eu: config.get('RADAR_LEVER_EU_URL', { infer: true }) ?? DEFAULT_BASE_URLS.lever_eu,
       ashby: config.get('RADAR_ASHBY_URL', { infer: true }) ?? DEFAULT_BASE_URLS.ashby,
     };
   }
@@ -52,6 +54,7 @@ export class JobBoards {
       case 'greenhouse':
         return `${base}/v1/boards/${name}/jobs?content=true`;
       case 'lever':
+      case 'lever_eu':
         return `${base}/v0/postings/${name}?mode=json`;
       case 'ashby':
         return `${base}/posting-api/job-board/${name}`;

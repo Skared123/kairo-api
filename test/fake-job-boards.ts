@@ -8,6 +8,7 @@ type Reply = ({ kind: 'json'; body: unknown } | { kind: 'raw'; status: number; t
 const ROUTES: Record<BoardProvider, RegExp> = {
   greenhouse: /^\/greenhouse\/v1\/boards\/([^/?]+)\/jobs(?:\?.*)?$/,
   lever: /^\/lever\/v0\/postings\/([^/?]+)(?:\?.*)?$/,
+  lever_eu: /^\/lever-eu\/v0\/postings\/([^/?]+)(?:\?.*)?$/,
   ashby: /^\/ashby\/posting-api\/job-board\/([^/?]+)(?:\?.*)?$/,
 };
 

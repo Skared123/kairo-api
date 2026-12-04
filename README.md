@@ -94,9 +94,10 @@ them. To turn them on, set `ANTHROPIC_API_KEY` in `.env` with a key from the
 ## Radar
 
 The Radar watches the companies the user adds by pasting their careers page on
-[Greenhouse](https://docs.greenhouse.io/job-board.html), [Lever](https://github.com/lever/postings-api) or
+[Greenhouse](https://docs.greenhouse.io/job-board.html), [Lever](https://github.com/lever/postings-api) (its US
+region, `jobs.lever.co`, or its EU region, `jobs.eu.lever.co`) or
 [Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api), whose public job board APIs need no key
-(decisions 058 to 061).
+(decisions 058 to 061 and 072).
 
 - **When it checks:** one minute after the API starts and then every hour, it checks every user whose last check is
   older than 24 hours, so a laptop that was off catches up at the first chance. **Check now** runs it at any time.
