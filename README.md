@@ -3,20 +3,20 @@
 Kairo is a job search companion: track applications, get prepared, and act on the right opportunity in time.
 This repository is the API. The web app lives in `kairo-web`.
 
-> **Status:** v0.10 Cover letters. Accounts, with a record of every password reset and change that only the user reads;
-> every job posting tracked through its stages, with its history, the next follow-up, a comparison with the user's
-> criteria and a warning about possible duplicates; tasks, optionally linked to a job; contacts, linked to any number of
-> jobs, with a log of conversations and a next follow-up; learning items (videos, courses, articles, books and projects)
-> with their status and the skills they train, one of them marked as the study focus; and the user's CV as text, which
-> Claude compares with a job's description (the fit, each requirement met or missing, and the topics to prepare),
-> tailors to it in the Harvard format, editable by sections, and turns into a cover letter for it, with the user's
-> optional note and the source of every claim it makes. `GET /today` returns the open tasks, the follow-ups of jobs and
-> contacts, the study focus and the count of the Radar's new postings, for the user's Today screen. The Radar checks the
-> target companies' public job boards on Greenhouse, Lever and Ashby every day and keeps what passes the user's filter
-> in an inbox, from which a posting becomes a job with one click. `GET /metrics` counts, from the jobs' stage history
-> and in the user's time zone, the applications per week of the last 4, 12 or 26 weeks, the response rate, the
-> interviews, the offers and the median days to respond, and the results by source and with or without a contact. `pnpm
-> seed:demo` creates a demo account with fictional data.
+> **Status:** v0.10.1. Accounts, with a record of every password reset and change that only the user reads; every job
+> posting tracked through its stages, with its history, the next follow-up, a comparison with the user's criteria and a
+> warning about possible duplicates; tasks, optionally linked to a job; contacts, linked to any number of jobs, with a
+> log of conversations and a next follow-up; learning items (videos, courses, articles, books and projects) with their
+> status and the skills they train, one of them marked as the study focus; and the user's CV as text, which Claude
+> compares with a job's description (the fit, each requirement met or missing, and the topics to prepare), tailors to it
+> in the Harvard format, editable by sections, and turns into a cover letter for it, with the user's optional note and
+> the source of every claim it makes. `GET /today` returns the open tasks, the follow-ups of jobs and contacts, the
+> study focus and the count of the Radar's new postings, for the user's Today screen. The Radar checks the target
+> companies' public job boards on Greenhouse, Lever (in its US and EU regions) and Ashby every day and keeps what passes
+> the user's filter in an inbox, from which a posting becomes a job with one click. `GET /metrics` counts, from the
+> jobs' stage history and in the user's time zone, the applications per week of the last 4, 12 or 26 weeks, the response
+> rate, the interviews, the offers and the median days to respond, and the results by source and with or without a
+> contact. `pnpm seed:demo` creates a demo account with fictional data.
 > The product idea, modules and roadmap are in [`docs/IDEA.md`](docs/IDEA.md).
 
 ## Stack
