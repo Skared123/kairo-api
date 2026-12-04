@@ -7,6 +7,8 @@ import { Contact } from '../contacts/contact.entity.js';
 import { JobContact } from '../contacts/job-contact.entity.js';
 import { CoverLetter } from '../cover-letters/cover-letter.entity.js';
 import { UserCv } from '../cv/user-cv.entity.js';
+import { InterviewContact } from '../interviews/interview-contact.entity.js';
+import { Interview } from '../interviews/interview.entity.js';
 import { JobCriteria } from '../jobs/job-criteria.entity.js';
 import { JobStageChange } from '../jobs/job-stage-change.entity.js';
 import { Job } from '../jobs/job.entity.js';
@@ -45,4 +47,6 @@ export const entities: NonNullable<DataSourceOptions['entities']> = [
   RadarSource,
   RadarSettings,
   RadarPosting,
+  Interview,
+  InterviewContact,
 ];

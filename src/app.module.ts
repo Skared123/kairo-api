@@ -13,6 +13,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { ContactsModule } from './contacts/contacts.module.js';
 import { CoverLettersModule } from './cover-letters/cover-letters.module.js';
 import { CvModule } from './cv/cv.module.js';
+import { InterviewsModule } from './interviews/interviews.module.js';
 import { envSchema, type Env } from './config/env.schema.js';
 import { buildDataSourceOptions } from './database/database.config.js';
 import { JobsModule } from './jobs/jobs.module.js';
@@ -67,6 +68,7 @@ import { UsersModule } from './users/users.module.js';
     RadarModule,
     MetricsModule,
     CoverLettersModule,
+    InterviewsModule,
   ],
   controllers: [AppController],
   providers: [

@@ -14,3 +14,8 @@ export function isForeignKeyViolation(error: unknown): boolean {
 export function isUniqueViolation(error: unknown): boolean {
   return postgresCode(error) === '23505';
 }
+
+/** The name of the constraint a failed query broke, if PostgreSQL gave one. */
+export function violatedConstraint(error: unknown): string | undefined {
+  return error instanceof QueryFailedError ? (error.driverError as { constraint?: string }).constraint : undefined;
+}
