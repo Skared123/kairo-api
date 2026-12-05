@@ -5,15 +5,16 @@
 Kairo is a job search companion: track applications, get prepared, and act on the right opportunity in time.
 This repository is the API. The web app lives in `kairo-web`.
 
-> **Status:** v0.11 Jobs board. Accounts, with a record of every password reset and change that only the user reads;
+> **Status:** v0.12 Interviews. Accounts, with a record of every password reset and change that only the user reads;
 > every job posting tracked through its stages (moved from the web app's table, job page or board), with its history,
-> the next follow-up, a comparison with the user's criteria and a warning about possible duplicates; tasks, optionally
-> linked to a job; contacts, linked to any number of jobs, with a log of conversations and a next follow-up; learning
-> items (videos, courses, articles, books and projects) with their status and the skills they train, one of them marked
-> as the study focus; and the user's CV as text, which Claude compares with a job's description (the fit, each
-> requirement met or missing, and the topics to prepare), tailors to it in the Harvard format, editable by sections, and
-> turns into a cover letter for it, with the user's optional note and the source of every claim it makes. `GET /today`
-> returns the open tasks, the follow-ups of jobs and contacts, the study focus and the count of the Radar's new
+> the next follow-up, a comparison with the user's criteria and a warning about possible duplicates, and its interviews,
+> each round with its day, time, kind, format, place, interviewers and debrief; tasks, optionally linked to a job;
+> contacts, linked to any number of jobs, with a log of conversations and a next follow-up; learning items (videos,
+> courses, articles, books and projects) with their status and the skills they train, one of them marked as the study
+> focus; and the user's CV as text, which Claude compares with a job's description (the fit, each requirement met or
+> missing, and the topics to prepare), tailors to it in the Harvard format, editable by sections, and turns into a cover
+> letter for it, with the user's optional note and the source of every claim it makes. `GET /today` returns the coming
+> interviews, the open tasks, the follow-ups of jobs and contacts, the study focus and the count of the Radar's new
 > postings, for the user's Today screen. The Radar checks the target companies' public job boards on Greenhouse, Lever
 > (in its US and EU regions) and Ashby every day and keeps what passes the user's filter in an inbox, from which a
 > posting becomes a job with one click. `GET /metrics` counts, from the jobs' stage history and in the user's time zone,
@@ -68,10 +69,10 @@ pnpm start:dev
 
 ## Demo account
 
-`pnpm seed:demo` creates an account to try Kairo with, filled with fictional jobs, tasks, contacts, learning items and
-a CV, dated from the day it runs; its jobs' history spans the past eleven weeks, so Metrics has something to show. It
-prints the email, `demo@kairo.example`, and a temporary password, changed at the first sign-in. The web app marks the
-account with a **Demo** badge on every page (decisions 056 and 057).
+`pnpm seed:demo` creates an account to try Kairo with, filled with fictional jobs, interviews, tasks, contacts, learning
+items and a CV, dated from the day it runs; its jobs' history spans the past eleven weeks, so Metrics has something to
+show. It prints the email, `demo@kairo.example`, and a temporary password, changed at the first sign-in. The web app
+marks the account with a **Demo** badge on every page (decisions 056 and 057).
 
 - **It needs the admin first**, so the demo account never becomes the first account, and it never touches any other.
 - **Run again**, it deletes the demo account with all its data and creates it anew.
@@ -197,6 +198,7 @@ src/
   users/       the User entity and the admin's account management
   account-activity/ the record of password resets and changes each user reads
   jobs/        job postings, their stages and history, the criteria and duplicate detection
+  interviews/  each job's interview rounds, their interviewers and debriefs
   tasks/       the user's tasks, optionally linked to a job
   contacts/    the user's contacts, their links to jobs and the conversation log
   learning/    the user's learning items, their skills and the study focus
@@ -206,7 +208,7 @@ src/
   tailored-cv/ the CV tailored to a job in the Harvard format: its schema, prompt and edits
   cover-letters/ the cover letter for a job, from the CV and the user's note: its schema, prompt and edits
   radar/       the Radar: the job board clients, the companies, the filter, the check, the inbox and the schedule
-  today/       GET /today: open and recently done tasks, the follow-ups of jobs and contacts, the focus and the Radar
+  today/       GET /today: coming interviews, open and recently done tasks, the follow-ups, the focus and the Radar
   metrics/     GET /metrics: applications per week, responses, and the results by source and with or without a contact
   config/      environment variables, validated at startup
   database/    TypeORM options, naming strategy, migrations and the demo seed
