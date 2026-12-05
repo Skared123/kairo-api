@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import type { Contact } from '../contacts/contact.entity.js';
+import type { Interview } from '../interviews/interview.entity.js';
+import { interviewSchema, toInterviewResponse } from '../interviews/interviews.schemas.js';
 import { JOB_STATUSES } from '../jobs/job.enums.js';
 import type { Job } from '../jobs/job.entity.js';
 import type { LearningItem } from '../learning/learning-item.entity.js';
@@ -32,8 +34,20 @@ export const focusSchema = learningItemSchema.pick({
 });
 export type FocusResponse = z.infer<typeof focusSchema>;
 
+export const todayInterviewSchema = interviewSchema
+  .pick({ id: true, startsAt: true, durationMinutes: true, kind: true, format: true, location: true, contacts: true })
+  .extend({
+    job: z.object({ id: z.uuid(), company: z.string(), title: z.string(), status: z.enum(JOB_STATUSES) }),
+  });
+export type TodayInterviewResponse = z.infer<typeof todayInterviewSchema>;
+
 /** Everything Today shows, not filtered by day: the browser sorts it into sections with its own date (decision 035). */
 export const todaySchema = z.object({
+  /**
+   * The interviews that started in the last 24 hours or start later, of jobs in an open stage, the soonest first
+   * (decision 079). Their prep is their job's open tasks, in `tasks`.
+   */
+  interviews: z.array(todayInterviewSchema),
   /** Open tasks, and those done in the last 48 hours. */
   tasks: z.array(taskSchema),
   /** The follow-ups of jobs in an open stage, soonest first. */
@@ -46,6 +60,22 @@ export const todaySchema = z.object({
   radarNew: z.int(),
 });
 export type TodayResponse = z.infer<typeof todaySchema>;
+
+/** `interview.job` and `interview.contactLinks`, with their contacts, must be loaded. */
+export function toTodayInterviewResponse(interview: Interview): TodayInterviewResponse {
+  const { id, startsAt, durationMinutes, kind, format, location, contacts } = toInterviewResponse(interview);
+  const { job } = interview;
+  return {
+    id,
+    startsAt,
+    durationMinutes,
+    kind,
+    format,
+    location,
+    contacts,
+    job: { id: job!.id, company: job!.company, title: job!.title, status: job!.status },
+  };
+}
 
 /** `job.nextFollowUpOn` must be set. */
 export function toFollowUpResponse(job: Job): FollowUpResponse {

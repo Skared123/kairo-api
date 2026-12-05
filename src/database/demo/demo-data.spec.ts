@@ -44,6 +44,26 @@ describe('buildDemoData', () => {
     expect(data.learning.filter((item) => item.isFocus)).toHaveLength(1);
   });
 
+  it('sets each interview on a job it defines, with contacts of that job', () => {
+    expect(data.interviews.length).toBeGreaterThan(0);
+    for (const interview of data.interviews) {
+      for (const name of interview.contacts) {
+        const contact = data.contacts.find((candidate) => candidate.fields.name === name);
+        expect(contact?.jobs, `${interview.job}: ${name}`).toContain(interview.job);
+      }
+    }
+  });
+
+  it('tells past interviews with a debrief and upcoming ones from today', () => {
+    const today = new Date(2026, 11, 1);
+    const past = data.interviews.filter((interview) => new Date(interview.fields.startsAt) < today);
+    const upcoming = data.interviews.filter((interview) => new Date(interview.fields.startsAt) > today);
+    expect(past.length).toBeGreaterThan(0);
+    expect(past.every((interview) => interview.fields.debrief)).toBe(true);
+    expect(upcoming.length).toBeGreaterThan(0);
+    expect(upcoming.every((interview) => !interview.fields.debrief)).toBe(true);
+  });
+
   it("tells each job's history in order, one stage per day, all before today", () => {
     for (const { key, stages } of data.jobs) {
       const days = stages.map(([, daysAgo]) => daysAgo);

@@ -4,6 +4,8 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { DataSource } from 'typeorm';
 import { Interview } from '../src/interviews/interview.entity.js';
+import { JobStageChange } from '../src/jobs/job-stage-change.entity.js';
+import { Job } from '../src/jobs/job.entity.js';
 import { User } from '../src/users/user.entity.js';
 import { createTestApp } from './create-test-app.js';
 import { createTwoUsers, type SignedInUser } from './two-users.js';
@@ -41,13 +43,22 @@ describe('Interviews (e2e)', () => {
     await app.close();
   });
 
-  async function createJob(user: SignedInUser, company = 'Acme Robotics'): Promise<{ id: string }> {
+  async function createJob(user: SignedInUser, company = 'Acme Robotics', status?: string): Promise<{ id: string }> {
     const res = await http
       .post('/jobs')
       .set('Cookie', user.cookie)
-      .send({ company, title: 'Senior Fullstack Engineer' })
+      .send({ company, title: 'Senior Fullstack Engineer', status })
       .expect(201);
     return res.body as { id: string };
+  }
+
+  /** The job's stage and its history, oldest move first. */
+  async function stages(jobId: string) {
+    const job = await dataSource.getRepository(Job).findOneByOrFail({ id: jobId });
+    const history = await dataSource
+      .getRepository(JobStageChange)
+      .find({ where: { jobId }, order: { changedAt: 'ASC', id: 'ASC' } });
+    return { status: job.status, history: history.map((change) => [change.fromStatus, change.toStatus]) };
   }
 
   async function createContact(user: SignedInUser, name: string, jobIds: string[] = []): Promise<{ id: string }> {
@@ -143,6 +154,48 @@ describe('Interviews (e2e)', () => {
 
       const { body } = await list(ada, job.id).expect(200);
       expect((body as InterviewBody[]).map((interview) => interview.id)).toEqual([screening.id, final.id]);
+    });
+  });
+
+  describe('moving the stage (decision 080)', () => {
+    it.each(['to_review', 'to_apply', 'applied'])(
+      'moves a job in %s to interviewing, recorded in its history',
+      async (status) => {
+        const job = await createJob(ada, 'Acme Robotics', status);
+        await scheduled(ada, job.id, { ...technical, moveToInterviewing: true });
+        expect(await stages(job.id)).toEqual({
+          status: 'interviewing',
+          history: [
+            [null, status],
+            [status, 'interviewing'],
+          ],
+        });
+      },
+    );
+
+    it.each(['interviewing', 'offer', 'accepted', 'rejected', 'discarded'])(
+      'leaves a job in %s where it is',
+      async (status) => {
+        const job = await createJob(ada, 'Acme Robotics', status);
+        await scheduled(ada, job.id, { ...technical, moveToInterviewing: true });
+        expect(await stages(job.id)).toEqual({ status, history: [[null, status]] });
+      },
+    );
+
+    it('moves nothing without the flag, nor when the interview is refused', async () => {
+      const job = await createJob(ada, 'Acme Robotics', 'applied');
+      await scheduled(ada, job.id, technical);
+      await scheduled(ada, job.id, { ...technical, moveToInterviewing: false });
+      await schedule(ada, job.id, { ...technical, moveToInterviewing: true, contactIds: [randomUUID()] }).expect(400);
+      expect(await stages(job.id)).toEqual({ status: 'applied', history: [[null, 'applied']] });
+    });
+
+    it('takes the flag only when scheduling, and only as a boolean', async () => {
+      const job = await createJob(ada, 'Acme Robotics', 'applied');
+      await schedule(ada, job.id, { ...technical, moveToInterviewing: 'yes' }).expect(400);
+      const interview = await scheduled(ada, job.id, technical);
+      await update(ada, interview.id, { moveToInterviewing: true }).expect(400);
+      expect((await stages(job.id)).status).toBe('applied');
     });
   });
 

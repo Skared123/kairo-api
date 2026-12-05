@@ -7,6 +7,13 @@ import { createTestApp } from './create-test-app.js';
 import { createTwoUsers, type SignedInUser } from './two-users.js';
 
 interface TodayBody {
+  interviews: {
+    id: string;
+    startsAt: string;
+    kind: string;
+    job: { id: string; company: string; title: string; status: string };
+    contacts: { id: string; name: string }[];
+  }[];
   tasks: { id: string; title: string; doneAt: string | null }[];
   followUps: { job: { id: string; company: string; title: string; status: string }; on: string; note: string | null }[];
   contactFollowUps: {
@@ -77,7 +84,74 @@ describe('Today (e2e)', () => {
   }
 
   it('is empty for a new account', async () => {
-    expect(await today(ada)).toEqual({ tasks: [], followUps: [], contactFollowUps: [], focus: null, radarNew: 0 });
+    expect(await today(ada)).toEqual({
+      interviews: [],
+      tasks: [],
+      followUps: [],
+      contactFollowUps: [],
+      focus: null,
+      radarNew: 0,
+    });
+  });
+
+  describe('interviews (decision 079)', () => {
+    /** A moment `hours` from now, as the browser would send it. */
+    const inHours = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString();
+
+    const schedule = async (user: SignedInUser, jobId: string, fields: Record<string, unknown>) =>
+      (
+        await http
+          .post(`/jobs/${jobId}/interviews`)
+          .set('Cookie', user.cookie)
+          .send({ kind: 'technical', format: 'video', ...fields })
+          .expect(201)
+      ).body.id as string;
+
+    it('lists those that started in the last 24 hours or start later, the soonest first, with job and contacts', async () => {
+      const job = await createJob(ada, { company: 'Acme Robotics', status: 'interviewing' });
+      const lin = await createContact(ada, { name: 'Mei Lin', jobIds: [job] });
+      const nextWeek = await schedule(ada, job, { startsAt: inHours(24 * 6), kind: 'final' });
+      const earlierToday = await schedule(ada, job, { startsAt: inHours(-23), contactIds: [lin] });
+      const soon = await schedule(ada, job, { startsAt: inHours(2) });
+      const farAhead = await schedule(ada, job, { startsAt: inHours(24 * 60) });
+      await schedule(ada, job, { startsAt: inHours(-25) });
+
+      // Not filtered by day: the browser decides what "today" and "next 7 days" are (decision 035).
+      const { interviews } = await today(ada);
+      expect(interviews.map((interview) => interview.id)).toEqual([earlierToday, soon, nextWeek, farAhead]);
+      expect(interviews[0]).toEqual({
+        id: earlierToday,
+        startsAt: expect.any(String),
+        durationMinutes: null,
+        kind: 'technical',
+        format: 'video',
+        location: null,
+        job: { id: job, company: 'Acme Robotics', title: 'Engineer', status: 'interviewing' },
+        contacts: [{ id: lin, name: 'Mei Lin' }],
+      });
+    });
+
+    it('leaves out the interviews of jobs in a closed stage', async () => {
+      const job = await createJob(ada, { company: 'Acme Robotics', status: 'interviewing' });
+      await schedule(ada, job, { startsAt: inHours(2) });
+      for (const status of ['accepted', 'rejected', 'discarded']) {
+        await schedule(ada, await createJob(ada, { company: `Closed ${status}`, status }), { startsAt: inHours(3) });
+      }
+      expect((await today(ada)).interviews.map((interview) => interview.job.id)).toEqual([job]);
+
+      await http.post(`/jobs/${job}/status`).set('Cookie', ada.cookie).send({ status: 'rejected' }).expect(200);
+      expect((await today(ada)).interviews).toEqual([]);
+    });
+
+    it("never shows another user's interviews", async () => {
+      const job = await createJob(ada, { company: 'Acme Robotics', status: 'interviewing' });
+      await schedule(ada, job, { startsAt: inHours(2) });
+
+      expect((await today(grace)).interviews).toEqual([]);
+      await dataSource.getRepository(User).update({ id: grace.id }, { role: 'admin' });
+      expect((await today(grace)).interviews).toEqual([]);
+      expect((await today(ada)).interviews).toHaveLength(1);
+    });
   });
 
   it('lists open tasks with or without a day, and those done in the last 48 hours', async () => {
@@ -194,7 +268,14 @@ describe('Today (e2e)', () => {
       await createContact(ada, { name: 'Margaret Hamilton', nextFollowUpOn: '2026-12-01' });
       await createItem(ada, { title: 'NestJS Fundamentals', isFocus: true });
 
-      expect(await today(grace)).toEqual({ tasks: [], followUps: [], contactFollowUps: [], focus: null, radarNew: 0 });
+      expect(await today(grace)).toEqual({
+        interviews: [],
+        tasks: [],
+        followUps: [],
+        contactFollowUps: [],
+        focus: null,
+        radarNew: 0,
+      });
       expect(await today(ada)).toMatchObject({ tasks: [{}], followUps: [{}], contactFollowUps: [{}], focus: {} });
     });
 
@@ -205,7 +286,14 @@ describe('Today (e2e)', () => {
       await createItem(ada, { title: 'NestJS Fundamentals', isFocus: true });
       await dataSource.getRepository(User).update({ id: grace.id }, { role: 'admin' });
 
-      expect(await today(grace)).toEqual({ tasks: [], followUps: [], contactFollowUps: [], focus: null, radarNew: 0 });
+      expect(await today(grace)).toEqual({
+        interviews: [],
+        tasks: [],
+        followUps: [],
+        contactFollowUps: [],
+        focus: null,
+        radarNew: 0,
+      });
     });
   });
 });

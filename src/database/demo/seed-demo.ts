@@ -6,6 +6,8 @@ import { createContactSchema } from '../../contacts/contacts.schemas.js';
 import { ContactsService } from '../../contacts/contacts.service.js';
 import { saveCvSchema } from '../../cv/cv.schemas.js';
 import { CvService } from '../../cv/cv.service.js';
+import { createInterviewSchema } from '../../interviews/interviews.schemas.js';
+import { InterviewsService } from '../../interviews/interviews.service.js';
 import { CriteriaService } from '../../jobs/criteria.service.js';
 import { createJobSchema, saveCriteriaSchema } from '../../jobs/jobs.schemas.js';
 import { JobsService } from '../../jobs/jobs.service.js';
@@ -96,6 +98,7 @@ async function fill(app: INestApplicationContext, userId: string, today: Date): 
 
   const contacts = get(ContactsService);
   const interactions = get(ContactInteractionsService);
+  const contactIds = new Map<string, string>();
   for (const contact of data.contacts) {
     const { id } = await contacts.create(
       userId,
@@ -104,6 +107,19 @@ async function fill(app: INestApplicationContext, userId: string, today: Date): 
     for (const interaction of contact.interactions) {
       await interactions.create(userId, id, createInteractionSchema.parse(interaction));
     }
+    contactIds.set(contact.fields.name, id);
+  }
+
+  const interviews = get(InterviewsService);
+  for (const { job, contacts: names, fields } of data.interviews) {
+    const ids = names.map((name) => {
+      const id = contactIds.get(name);
+      if (!id) {
+        throw new Error(`Demo data: no contact "${name}"`);
+      }
+      return id;
+    });
+    await interviews.create(userId, jobId(job), createInterviewSchema.parse({ ...fields, contactIds: ids }));
   }
 
   const learning = get(LearningService);

@@ -3,7 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, type EntityManager, type Repository } from 'typeorm';
 import { JobContact } from '../contacts/job-contact.entity.js';
 import { isForeignKeyViolation, violatedConstraint } from '../database/postgres-errors.js';
+import { BEFORE_INTERVIEWING } from '../jobs/job.enums.js';
 import { Job } from '../jobs/job.entity.js';
+import { JobsService } from '../jobs/jobs.service.js';
 import { InterviewContact } from './interview-contact.entity.js';
 import { Interview } from './interview.entity.js';
 import type { CreateInterviewDto, UpdateInterviewDto } from './interviews.schemas.js';
@@ -27,6 +29,7 @@ export class InterviewsService {
     @InjectRepository(Interview) private readonly interviews: Repository<Interview>,
     @InjectRepository(Job) private readonly jobs: Repository<Job>,
     @InjectRepository(JobContact) private readonly jobContacts: Repository<JobContact>,
+    private readonly jobsService: JobsService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -40,7 +43,15 @@ export class InterviewsService {
       .getMany();
   }
 
-  async create(userId: string, jobId: string, { contactIds = [], ...fields }: CreateInterviewDto): Promise<Interview> {
+  /**
+   * Schedules the interview and, with `moveToInterviewing`, moves a job that has not reached Interviewing yet, through
+   * the jobs service so the move is recorded in its history (decisions 028 and 080). Any other stage is left alone.
+   */
+  async create(
+    userId: string,
+    jobId: string,
+    { contactIds = [], moveToInterviewing = false, ...fields }: CreateInterviewDto,
+  ): Promise<Interview> {
     await this.assertOwnJob(userId, jobId);
     const ids = [...new Set(contactIds)];
     await this.assertLinkedToJob(userId, jobId, ids);
@@ -49,6 +60,16 @@ export class InterviewsService {
         this.interviews.create({ ...fields, startsAt: new Date(fields.startsAt), jobId, userId }),
       );
       await this.insertContacts(manager, interview.id, ids);
+      if (moveToInterviewing) {
+        // Locked, so a move made meanwhile cannot slip between this check and the move.
+        const job = await manager.findOneOrFail(Job, {
+          where: { id: jobId, userId },
+          lock: { mode: 'pessimistic_write' },
+        });
+        if ((BEFORE_INTERVIEWING as readonly string[]).includes(job.status)) {
+          await this.jobsService.changeStatusWithin(manager, userId, jobId, 'interviewing');
+        }
+      }
       return interview;
     });
     return this.findOne(userId, id);

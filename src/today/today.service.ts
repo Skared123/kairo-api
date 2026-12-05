@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, type Repository } from 'typeorm';
 import { Contact } from '../contacts/contact.entity.js';
+import { Interview } from '../interviews/interview.entity.js';
 import { OPEN_STATUSES } from '../jobs/job.enums.js';
 import { Job } from '../jobs/job.entity.js';
 import { LearningItem } from '../learning/learning-item.entity.js';
@@ -13,6 +14,9 @@ import { Task } from '../tasks/task.entity.js';
  * leaves room for every one of them (decision 035).
  */
 const RECENTLY_DONE = '48 hours';
+
+/** Interviews stay in Today's answer this long after they start: "earlier today" in any time zone (decision 079). */
+const RECENTLY_STARTED = '24 hours';
 
 /**
  * What Today shows (docs/design/v0.3-today.md, v0.4-contacts.md, v0.5-learning.md). Every query filters by the user,
@@ -26,7 +30,26 @@ export class TodayService {
     @InjectRepository(Contact) private readonly contacts: Repository<Contact>,
     @InjectRepository(LearningItem) private readonly learning: Repository<LearningItem>,
     @InjectRepository(RadarPosting) private readonly radarPostings: Repository<RadarPosting>,
+    @InjectRepository(Interview) private readonly interviews: Repository<Interview>,
   ) {}
+
+  /**
+   * The interviews that started less than 24 hours ago or start later, of jobs in an open stage, the soonest first,
+   * with their job and contacts (decision 079). The joins repeat the owner check.
+   */
+  interviewsFor(userId: string): Promise<Interview[]> {
+    return this.interviews
+      .createQueryBuilder('interview')
+      .innerJoinAndSelect('interview.job', 'job', 'job.userId = interview.userId')
+      .leftJoinAndSelect('interview.contactLinks', 'link')
+      .leftJoinAndSelect('link.contact', 'contact', 'contact.userId = interview.userId')
+      .where('interview.userId = :userId', { userId })
+      .andWhere(`interview.startsAt > now() - interval '${RECENTLY_STARTED}'`)
+      .andWhere('job.status IN (:...open)', { open: OPEN_STATUSES })
+      .orderBy('interview.startsAt', 'ASC')
+      .addOrderBy('interview.createdAt', 'ASC')
+      .getMany();
+  }
 
   /** How many new postings wait in the Radar's inbox, leaving out those their board no longer lists (decision 059). */
   radarNewFor(userId: string): Promise<number> {

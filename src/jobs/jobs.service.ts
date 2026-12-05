@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, type Repository } from 'typeorm';
+import { DataSource, type EntityManager, type Repository } from 'typeorm';
 import { containsPattern } from '../database/contains-pattern.js';
 import { JobStageChange } from './job-stage-change.entity.js';
 import type { JobStatus } from './job.enums.js';
@@ -41,18 +41,24 @@ export class JobsService {
    * Moving to the current stage changes nothing and records nothing.
    */
   async changeStatus(userId: string, id: string, status: JobStatus): Promise<Job> {
-    return this.dataSource.transaction(async (manager) => {
-      const job = await manager.findOne(Job, { where: { id, userId }, lock: { mode: 'pessimistic_write' } });
-      if (!job) {
-        throw new NotFoundException('Job not found');
-      }
-      if (job.status === status) {
-        return job;
-      }
-      await manager.insert(JobStageChange, { jobId: job.id, fromStatus: job.status, toStatus: status });
-      job.status = status;
-      return manager.save(job);
-    });
+    return this.dataSource.transaction((manager) => this.changeStatusWithin(manager, userId, id, status));
+  }
+
+  /**
+   * `changeStatus` inside a transaction the caller already runs, so a move and another write happen together or not at
+   * all, as scheduling an interview does (decision 080).
+   */
+  async changeStatusWithin(manager: EntityManager, userId: string, id: string, status: JobStatus): Promise<Job> {
+    const job = await manager.findOne(Job, { where: { id, userId }, lock: { mode: 'pessimistic_write' } });
+    if (!job) {
+      throw new NotFoundException('Job not found');
+    }
+    if (job.status === status) {
+      return job;
+    }
+    await manager.insert(JobStageChange, { jobId: job.id, fromStatus: job.status, toStatus: status });
+    job.status = status;
+    return manager.save(job);
   }
 
   /**

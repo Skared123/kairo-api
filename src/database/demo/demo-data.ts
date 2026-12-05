@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type { createInteractionSchema } from '../../contacts/contact-interactions.schemas.js';
 import type { createContactSchema } from '../../contacts/contacts.schemas.js';
+import type { createInterviewSchema } from '../../interviews/interviews.schemas.js';
 import type { JobStatus } from '../../jobs/job.enums.js';
 import type { createJobSchema, saveCriteriaSchema } from '../../jobs/jobs.schemas.js';
 import type { createLearningItemSchema } from '../../learning/learning.schemas.js';
@@ -39,12 +40,20 @@ export interface DemoContact {
   interactions: z.input<typeof createInteractionSchema>[];
 }
 
+/** An interview of a job, with its contacts by name: each one a contact of that job (decision 081). */
+export interface DemoInterview {
+  job: string;
+  contacts: string[];
+  fields: Omit<z.input<typeof createInterviewSchema>, 'contactIds' | 'moveToInterviewing'>;
+}
+
 export interface DemoData {
   cv: string;
   criteria: z.input<typeof saveCriteriaSchema>;
   jobs: DemoJob[];
   tasks: DemoTask[];
   contacts: DemoContact[];
+  interviews: DemoInterview[];
   learning: z.input<typeof createLearningItemSchema>[];
 }
 
@@ -53,6 +62,11 @@ export function relativeDay(today: Date, offset: number): string {
   const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** A moment `offset` calendar days from today, at `hour`:`minute` in the machine's time zone, as ISO 8601. */
+export function relativeMoment(today: Date, offset: number, hour: number, minute = 0): string {
+  return new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset, hour, minute).toISOString();
 }
 
 /** When a stage was reached: 10:00 in the machine's time zone, `daysAgo` calendar days before today. */
@@ -91,6 +105,7 @@ Spoken: Spanish (native), English (professional)`;
 /** Everything the demo account holds, with its dates set from `today`. */
 export function buildDemoData(today: Date): DemoData {
   const day = (offset: number) => relativeDay(today, offset);
+  const at = (offset: number, hour: number, minute = 0) => relativeMoment(today, offset, hour, minute);
   return {
     cv: CV,
     criteria: { minSalary: 70_000, currency: 'MXN', period: 'month', remoteOnly: true, contractTypes: [] },
@@ -469,6 +484,48 @@ Requirements
           { occurredOn: day(-14), channel: 'email', note: 'Introduced the Contoso Health role.' },
           { occurredOn: day(-2), channel: 'call', note: 'Shared the offer details from Contoso.' },
         ],
+      },
+    ],
+    interviews: [
+      {
+        job: 'acme',
+        contacts: ['Mariana Ortiz'],
+        fields: {
+          startsAt: at(-6, 11),
+          durationMinutes: 30,
+          kind: 'screening',
+          format: 'phone',
+          debrief: 'Team, salary range and a four-stage process. She liked the warehouse partners API.',
+        },
+      },
+      {
+        job: 'acme',
+        contacts: ['Diego Ramírez'],
+        fields: {
+          startsAt: at(-3, 16),
+          durationMinutes: 45,
+          kind: 'behavioral',
+          format: 'video',
+          location: 'https://meet.example/acme-culture',
+          debrief: 'Asked about mentoring and a conflict in a code review. Prepare a shorter story for the conflict.',
+        },
+      },
+      {
+        job: 'acme',
+        contacts: ['Diego Ramírez'],
+        fields: {
+          startsAt: at(1, 12),
+          durationMinutes: 90,
+          kind: 'technical',
+          format: 'video',
+          location: 'https://meet.example/acme-system-design',
+          notes: 'System design: a live map of the robot fleet. Talk about WebSockets and back-pressure.',
+        },
+      },
+      {
+        job: 'acme',
+        contacts: ['Mariana Ortiz', 'Diego Ramírez'],
+        fields: { startsAt: at(6, 10, 30), durationMinutes: 45, kind: 'final', format: 'video' },
       },
     ],
     learning: [

@@ -20,6 +20,9 @@ export const OPEN_STATUSES = [
   'offer',
 ] as const satisfies JobStatus[];
 
+/** The stages scheduling an interview may move to `interviewing` from (decision 080). */
+export const BEFORE_INTERVIEWING = ['to_review', 'to_apply', 'applied'] as const satisfies JobStatus[];
+
 /** `radar`: found by the Radar and added from its inbox (decision 059). */
 export const JOB_SOURCES = [
   'linkedin',

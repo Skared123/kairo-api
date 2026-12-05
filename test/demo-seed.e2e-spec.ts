@@ -6,6 +6,8 @@ import { ContactInteraction } from '../src/contacts/contact-interaction.entity.j
 import { Contact } from '../src/contacts/contact.entity.js';
 import { JobContact } from '../src/contacts/job-contact.entity.js';
 import { UserCv } from '../src/cv/user-cv.entity.js';
+import { InterviewContact } from '../src/interviews/interview-contact.entity.js';
+import { Interview } from '../src/interviews/interview.entity.js';
 import { buildDemoData, DEMO_ACCOUNT, relativeDay, stageTime } from '../src/database/demo/demo-data.js';
 import { DemoSeedRefused, seedDemo } from '../src/database/demo/seed-demo.js';
 import { JobCriteria } from '../src/jobs/job-criteria.entity.js';
@@ -120,6 +122,12 @@ describe('Demo seed (e2e)', () => {
     expect(await dataSource.getRepository(JobContact).countBy({ job: { userId } })).toBe(links);
     const interactions = data.contacts.reduce((total, contact) => total + contact.interactions.length, 0);
     expect(await dataSource.getRepository(ContactInteraction).countBy({ contact: { userId } })).toBe(interactions);
+
+    expect(await count(Interview, { userId, jobId: acme.id })).toBe(data.interviews.length);
+    const interviewers = data.interviews.reduce((total, interview) => total + interview.contacts.length, 0);
+    expect(await dataSource.getRepository(InterviewContact).countBy({ interview: { userId } })).toBe(interviewers);
+    // Scheduling never moved Acme: it was in Interviewing already, at the day its history tells.
+    expect(await count(JobStageChange, { jobId: acme.id })).toBe(acmeStages.length);
 
     expect(await count(LearningItem, { userId })).toBe(data.learning.length);
     expect(await count(LearningItem, { userId, isFocus: true })).toBe(1);

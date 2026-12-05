@@ -8,13 +8,14 @@ import {
   toContactFollowUpResponse,
   toFocusResponse,
   toFollowUpResponse,
+  toTodayInterviewResponse,
   type TodayResponse,
 } from './today.schemas.js';
 import { TodayService } from './today.service.js';
 
 /**
- * The signed-in user's Today, in one answer. Any account may call it, for its own tasks, jobs, contacts and learning
- * only.
+ * The signed-in user's Today, in one answer. Any account may call it, for its own interviews, tasks, jobs, contacts and
+ * learning only.
  */
 @ApiTags('today')
 @Can.Anyone()
@@ -25,7 +26,8 @@ export class TodayController {
   @Get()
   @ApiOkResponse({ standardSchema: todaySchema })
   async get(@CurrentUser('id') userId: string): Promise<TodayResponse> {
-    const [tasks, followUps, contactFollowUps, focus, radarNew] = await Promise.all([
+    const [interviews, tasks, followUps, contactFollowUps, focus, radarNew] = await Promise.all([
+      this.today.interviewsFor(userId),
       this.today.tasksFor(userId),
       this.today.followUpsFor(userId),
       this.today.contactFollowUpsFor(userId),
@@ -33,6 +35,7 @@ export class TodayController {
       this.today.radarNewFor(userId),
     ]);
     return {
+      interviews: interviews.map(toTodayInterviewResponse),
       tasks: tasks.map(toTaskResponse),
       followUps: followUps.map(toFollowUpResponse),
       contactFollowUps: contactFollowUps.map(toContactFollowUpResponse),

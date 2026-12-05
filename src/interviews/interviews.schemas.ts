@@ -17,7 +17,11 @@ const interviewFields = {
   contactIds: z.array(z.uuid()).max(20).optional(),
 };
 
-export const createInterviewSchema = z.strictObject(interviewFields);
+export const createInterviewSchema = z.strictObject({
+  ...interviewFields,
+  /** Moves a job in To review, To apply or Applied to Interviewing, in the same step (decision 080). */
+  moveToInterviewing: z.boolean().optional(),
+});
 export type CreateInterviewDto = z.infer<typeof createInterviewSchema>;
 
 export const updateInterviewSchema = z
