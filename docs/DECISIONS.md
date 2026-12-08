@@ -926,7 +926,7 @@ the user set aside on purpose never shows up uninvited.
 ## 044. kairo-web header: the sections in view, the account in a menu
 
 - **Date:** 2026-11-25
-- **Status:** Accepted
+- **Status:** Superseded by 083
 
 **Context.** The header held every section, the language, the theme, the user's name, the password page and sign-out
 in one row. With Learning it no longer fit, even on a laptop window.
@@ -1605,3 +1605,124 @@ it on the interviews it was in.
 
 **Consequences.** The person carries their conversations, their reminders and now their interviews, and the job page
 links to them. Adding an interviewer takes one more step when they are not a contact yet.
+
+---
+
+## 082. The redesign goes module by module, alongside the module review
+
+- **Date:** 2026-12-07
+- **Status:** Accepted
+
+**Context.** With the roadmap done, each module is being reviewed by hand. The web app still has the stock shadcn/ui
+look and a header that holds every section.
+
+**Options.** Redesign each module when the review reaches it, after a shared base; finish the review first and
+redesign everything afterwards; or stop the review and redesign every screen at once.
+
+**Decision.** v0.13: first the base every page shares (the look, the sidebar, the palette and the shortcuts), then each
+module when the review reaches it, Jobs first. Each module's hand test runs on its new design
+(`docs/design/v0.13-redesign.md`).
+
+**Consequences.** Each module is tested once, on the design it keeps, and results show early. For a while the modules
+not yet reached keep their old content inside the new shell.
+
+---
+
+## 083. Navigation in a collapsible sidebar
+
+- **Date:** 2026-12-07
+- **Status:** Accepted
+
+**Context.** The header of decision 044 holds six sections; My CV, Skills and Criteria hide in menus or pages, and on a
+phone the sections are icons only.
+
+**Options.** A sidebar that folds to icons and becomes a sliding sheet on a phone; or the header, more compact, with the
+least used sections under **More**.
+
+**Decision.** The shadcn/ui `Sidebar` component, with the sections grouped (Today; Search: Jobs, Radar, Contacts;
+Preparation: Learning, My CV; Progress: Metrics) and the account menu of decision 044 at its foot. It folds to icons on
+wider screens (kept in a cookie, Cmd+B toggles it) and is a sheet under 768 px. Supersedes 044.
+
+**Consequences.** Every section is in view with its name, the page gains the header's height, and new sections fit.
+The component brings `sheet`, `tooltip` and `skeleton` into `components/ui`, on `radix-ui`; no new package.
+
+---
+
+## 084. A sober, dense look
+
+- **Date:** 2026-12-07
+- **Status:** Accepted
+
+**Options.** Sober and dense, like Linear or Vercel (neutrals, one accent, more on each screen); warm and airy, like
+Notion (soft colors, more space); or bold (gradients, glass, a lot of color).
+
+**Decision.** Neutral surfaces and one accent color, chosen from options shown side by side; Geist at 14 px in the app
+with tabular figures; rows about 36 px high; thin borders over shadows; short transitions that respect
+`prefers-reduced-motion`; light and dark both checked.
+
+**Consequences.** More fits on each screen and the look stays quiet for daily use. It is a theme change in
+`globals.css` plus spacing on each page, done as each module is reached.
+
+---
+
+## 085. A command palette with `cmdk`
+
+- **Date:** 2026-12-07
+- **Status:** Accepted
+
+**Options.** The shadcn/ui `Command` component, built on `cmdk` (MIT, no install scripts, used by Vercel and Linear);
+or a palette written by hand on the existing `Dialog`.
+
+**Decision.** `cmdk` through shadcn/ui, in a dialog opened with Cmd+K (Ctrl+K): go to any page, create a job, contact
+or learning item, find the user's jobs and contacts through the API's own search, and switch the theme or language.
+
+**Consequences.** Filtering, arrow keys and screen reader announcements come built and tested. One new dependency,
+`cmdk`, which brings four small `@radix-ui` packages.
+
+---
+
+## 086. Keyboard shortcuts with a small hook of our own
+
+- **Date:** 2026-12-07
+- **Status:** Accepted
+
+**Options.** A small hook of our own; or a library such as `react-hotkeys-hook`.
+
+**Decision.** A hook in kairo-web, with a pure matcher tested in Vitest: Cmd+K, Cmd+B, `/`, `n`, `g` followed by a
+section's letter, `?` and Esc. Keys without a modifier never fire while typing or with a dialog open; they read
+`event.key`, so they work on Spanish and English layouts. `?` lists them.
+
+**Consequences.** No new dependency for a dozen keys, and the rules for when they fire are ours and tested. A larger
+set later may justify a library.
+
+---
+
+## 087. The job in a side panel with its own URL
+
+- **Date:** 2026-12-07
+- **Status:** Accepted
+
+**Options.** Next.js intercepting routes in a parallel `@panel` slot, so the panel has the job's URL; or a panel kept in
+the browser's state only.
+
+**Decision.** Intercepting routes: from the list or the board a job opens in a `Sheet` from the right at `/jobs/:id`,
+Back or Esc closes it, and a direct visit or a reload shows the full page. The panel reuses the page's own sections.
+
+**Consequences.** Reviewing several jobs in a row keeps the list in place, and links, Back and reloads behave as
+expected. The jobs folder gains a layout, a `@panel` slot and its `default.tsx`.
+
+---
+
+## 088. Inline edits of the stage and the follow-up in the jobs table
+
+- **Date:** 2026-12-07
+- **Status:** Accepted
+
+**Options.** Edit the stage and the next follow-up from the table; or only from the job's page, as now.
+
+**Decision.** The stage badge is a select that moves the job through `POST /jobs/:id/status` (decision 028); the
+follow-up opens a popover with a date, a note and **Clear**, saved through `PATCH /jobs/:id`. Both are optimistic and
+go back with a message when the API refuses.
+
+**Consequences.** The two changes made most often take one click from the list, and every move is still recorded in the
+job's history.
